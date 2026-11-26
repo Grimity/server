@@ -70,8 +70,9 @@ export class BoardStrokeRepository {
   }
 
   async setLastSeq(boardId: string, lastSeq: number) {
+    // 그림이 바뀐 시각을 보드 목록에 보여 주므로 updatedAt도 함께 올린다(raw SQL은 @updatedAt이 적용되지 않는다).
     await this.txHost.tx.$executeRaw`
-      UPDATE "Board" SET "lastSeq" = ${lastSeq} WHERE "id" = ${boardId}::uuid
+      UPDATE "Board" SET "lastSeq" = ${lastSeq}, "updatedAt" = now() WHERE "id" = ${boardId}::uuid
     `;
   }
 

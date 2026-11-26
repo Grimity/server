@@ -153,8 +153,15 @@ export type BoardStrokesSyncResult =
   /** 너무 오래됐다. 스냅샷부터 다시 받는다. */
   | { reset: true };
 
+/** 보드 설정(제목·링크 권한)이 바뀌었다. 그림과 무관하므로 seq가 없다. */
+export interface BoardUpdated {
+  title: string;
+  linkPermission: 'NONE' | 'EDIT';
+}
+
 export interface BoardServerEvents {
   hello: (payload: BoardHello) => void;
+  'board:updated': (payload: BoardUpdated) => void;
   'members:joined': (payload: { member: BoardMemberResponse }) => void;
   'members:left': (payload: { memberId: string }) => void;
   'board:changed': (payload: BoardChange) => void;

@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import * as request from 'supertest';
 import { globalPipe } from 'src/core/pipe/global.pipe';
+import { RedisService } from 'src/database/redis/redis.service';
 import { WebSessionService } from 'src/module/auth/web-session.service';
 import { BoardModule } from 'src/module/board/board.module';
 
@@ -14,6 +15,8 @@ describe('POST /boards', () => {
   const boardId = '6ab964c5-bc5b-4a8f-9dc7-c11cad940b49';
   const jwt = new JwtService({ secret: 'board-test-secret' });
   const create = jest.fn().mockResolvedValue({ id: boardId });
+  // 이 사용자가 이미 만든 보드 수. 제목은 "새 그리미티 보드 {수 + 1}"
+  const count = jest.fn().mockResolvedValue(2);
   const authenticateRequest = jest.fn();
 
   beforeAll(async () => {
@@ -23,9 +26,11 @@ describe('POST /boards', () => {
     })
       .useMocker((token) => {
         if (token === TransactionHost) {
-          return { tx: { board: { create } } };
+          return { tx: { board: { create, count } } };
         }
         if (token === JwtService) return jwt;
+        // 썸네일 간격 제한에만 쓴다. 이 스펙에서는 부르지 않는다.
+        if (token === RedisService) return { pubClient: {} };
         if (token === WebSessionService) return { authenticateRequest };
         if (token === ConfigService) {
           return { getOrThrow: () => 'secret', get: () => undefined };
@@ -72,6 +77,7 @@ describe('POST /boards', () => {
     expect(create).toHaveBeenCalledWith({
       data: {
         ownerId: userId,
+        title: '새 그리미티 보드 3',
         members: { create: { userId, permission: 'EDIT' } },
       },
       select: { id: true },
@@ -100,6 +106,7 @@ describe('POST /boards', () => {
       expect(create).toHaveBeenCalledWith({
         data: {
           ownerId: userId,
+          title: '새 그리미티 보드 3',
           members: { create: { userId, permission: 'EDIT' } },
         },
         select: { id: true },
@@ -119,6 +126,7 @@ describe('POST /boards', () => {
     expect(create).toHaveBeenCalledWith({
       data: {
         ownerId: userId,
+        title: '새 그리미티 보드 3',
         members: { create: { userId, permission: 'EDIT' } },
       },
       select: { id: true },

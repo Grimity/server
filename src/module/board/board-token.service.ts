@@ -13,6 +13,8 @@ export type BoardTokenClaims = {
   type: BoardMemberType;
   name: string;
   image: string | null;
+  /** 프로필 URL. 이 값이 생기기 전에 발급한 토큰에는 없다. */
+  url: string | null;
   permission: BoardPermission;
 };
 
@@ -63,6 +65,7 @@ export class BoardTokenService {
         type: payload.type,
         name: payload.name,
         image: payload.image,
+        url: payload.url ?? null,
         permission: payload.permission,
       };
     } catch {

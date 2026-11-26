@@ -47,6 +47,7 @@ describe('보드 소켓 (/boards)', () => {
     type: 'USER' | 'GUEST';
     name: string;
     image: string | null;
+    url: string | null;
   };
 
   const user: Member = {
@@ -55,6 +56,7 @@ describe('보드 소켓 (/boards)', () => {
     type: 'USER',
     name: '그림쟁이',
     image: 'https://image.test/profile/a.jpg',
+    url: null,
   };
   const guest: Member = {
     id: guestId,
@@ -62,6 +64,7 @@ describe('보드 소켓 (/boards)', () => {
     type: 'GUEST',
     name: '열정적인 코뿔소',
     image: null,
+    url: null,
   };
   const owner: Member = {
     id: ownerMemberId,
@@ -69,6 +72,7 @@ describe('보드 소켓 (/boards)', () => {
     type: 'USER',
     name: '보드주인',
     image: null,
+    url: null,
   };
 
   // 참여자 행: 소유자와 링크로 들어온 사용자·게스트

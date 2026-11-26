@@ -466,6 +466,7 @@ export class BoardGateway
         type: claims.type,
         name: claims.name,
         image: claims.image,
+        url: claims.url,
       },
       connectedAt: Date.now(),
     };

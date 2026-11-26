@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { S3Module } from 'src/infrastructure/s3/s3.module';
 import { BoardController } from './board.controller';
 import { BoardService } from './board.service';
 import { BoardRealtimeService } from './board-realtime.service';
@@ -9,6 +10,7 @@ import { BoardReader } from './repository/board.reader';
 import { BoardWriter } from './repository/board.writer';
 
 @Module({
+  imports: [S3Module],
   controllers: [BoardController],
   providers: [
     BoardService,

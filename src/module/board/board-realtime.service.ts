@@ -4,6 +4,7 @@ import type {
   BoardChange,
   BoardClientEvents,
   BoardServerEvents,
+  BoardUpdated,
 } from './board.protocol';
 import type {
   BoardMemberResponse,
@@ -66,11 +67,29 @@ export class BoardRealtimeService {
     this.namespace?.to(boardRoom(boardId)).emit('board:changed', change);
   }
 
+  emitUpdated(boardId: string, payload: BoardUpdated) {
+    this.namespace?.to(boardRoom(boardId)).emit('board:updated', payload);
+  }
+
   /** 합쳐져 사라진 참여자의 소켓을 끊는다. 클라이언트는 다시 입장해 새 신원을 받는다. */
   async disconnectMember(boardId: string, memberId: string) {
+    await this.disconnectWhere(
+      boardId,
+      (socket) => socket.data.member.id === memberId,
+    );
+  }
+
+  /**
+   * 조건에 맞는 소켓을 모든 서버에서 끊는다. 서버가 끊으면 클라이언트는 다시 입장하므로
+   * 권한을 잃었으면 입장 API가 거절하고, 보드가 지워졌으면 404를 받는다.
+   */
+  async disconnectWhere(
+    boardId: string,
+    predicate: (socket: BoardRemoteSocket) => boolean,
+  ) {
     const sockets = await this.fetchSockets(boardId);
     for (const socket of sockets) {
-      if (socket.data.member.id === memberId) socket.disconnect(true);
+      if (predicate(socket)) socket.disconnect(true);
     }
   }
 }

@@ -68,6 +68,9 @@ io(`${API}/boards`, {
 
 ### `members:joined` `{ member: BoardMemberResponse }`
 
+`BoardMemberResponse`: `{ id, userId, type: 'USER' | 'GUEST', name, image, url }`. `url`은 로그인 사용자의 프로필 주소(@아이디), 게스트는 null.
+보드 토큰에 담긴 값이라 `url`이 생기기 전에 발급한 토큰으로 붙으면 null이다.
+
 그 참여자의 첫 소켓일 때 다른 참여자에게. 탭이 여러 개여도 한 번이다.
 서로 다른 서버에서 같은 참여자가 동시에 붙으면 두 번 올 수 있으므로 클라이언트는 `member.id`로 덮어쓴다.
 
@@ -87,6 +90,13 @@ io(`${API}/boards`, {
 
 종류를 이벤트로 나누지 않고 `type`으로 구분한다. 모르는 `type`도 `seq`는 진행해야 예전 클라이언트가 빈 번호로 오해하지 않는다.
 재전송으로 같은 변경이 다시 올 수 있으므로 `seq`가 이미 적용한 번호 이하면 버린다.
+
+### `board:updated` `{ title, linkPermission }` (보드 설정, 나 포함 방 전체)
+
+소유자가 `PATCH /boards/:id`로 제목이나 링크 권한을 바꾸면 보낸다. 그림과 무관해 `seq`가 없다. 받으면 화면의 제목·참여자 범위를 바꾼다.
+링크 권한을 `NONE`으로 바꾸거나 초대를 취소해 권한을 잃은 참여자는, 서버가 소켓을 끊는다(`io server disconnect`).
+클라이언트는 다시 입장하다 403(로그인 사용자)·401(게스트)을 받아 접근 불가 화면으로 간다. 보드를 지우면 모두 끊고, 재입장은 404다.
+규약 버전은 올리지 않는다(새 서버 이벤트는 예전 클라이언트가 무시한다).
 
 ### `stroke:preview` (그리는 중, 나를 뺀 방 전체, volatile)
 

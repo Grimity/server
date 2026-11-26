@@ -1,4 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { BoardLinkPermission } from '@prisma/client';
+import { CursorResponse } from 'src/shared/response/cursor.response';
 
 export const boardPermissions = ['EDIT'] as const;
 export type BoardPermission = (typeof boardPermissions)[number];
@@ -31,6 +33,13 @@ export class BoardMemberResponse {
     type: 'string',
   })
   image: string | null;
+
+  @ApiProperty({
+    description: '로그인 사용자의 프로필 URL(@아이디). 게스트는 null',
+    nullable: true,
+    type: 'string',
+  })
+  url: string | null;
 }
 
 export class JoinBoardResponse {
@@ -42,6 +51,9 @@ export class JoinBoardResponse {
 
   @ApiProperty({ enum: boardPermissions, enumName: 'BoardPermission' })
   permission: BoardPermission;
+
+  @ApiProperty({ enum: BoardLinkPermission, enumName: 'BoardLinkPermission' })
+  linkPermission: BoardLinkPermission;
 
   @ApiProperty({ type: BoardMemberResponse })
   member: BoardMemberResponse;
@@ -139,4 +151,121 @@ export class BoardSnapshotResponse {
     type: 'number',
   })
   nextCursor: number | null;
+}
+
+export class BoardSettingsResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty({ enum: BoardLinkPermission, enumName: 'BoardLinkPermission' })
+  linkPermission: BoardLinkPermission;
+}
+
+export class BoardParticipantResponse extends BoardMemberResponse {
+  @ApiProperty()
+  isOwner: boolean;
+}
+
+export class BoardParticipantsResponse {
+  @ApiProperty({
+    type: [BoardParticipantResponse],
+    description:
+      '획을 하나라도 그린 참여자(숨긴 획 포함)와 소유자. 소유자가 먼저, 나머지는 처음 들어온 순서. 탈퇴한 사용자는 빠집니다.',
+  })
+  participants: BoardParticipantResponse[];
+}
+
+export class BoardUserResponse {
+  @ApiProperty({ description: 'userId' })
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty({ nullable: true, type: 'string' })
+  image: string | null;
+
+  @ApiProperty({ description: '프로필 URL(@아이디)' })
+  url: string;
+}
+
+export class BoardInvitesResponse {
+  @ApiProperty({
+    type: [BoardUserResponse],
+    description: '개별 초대한 사용자. 최근에 초대한 순서',
+  })
+  users: BoardUserResponse[];
+}
+
+export class MyBoardResponse {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty()
+  isOwner: boolean;
+
+  @ApiProperty({ type: BoardUserResponse })
+  owner: BoardUserResponse;
+
+  @ApiProperty({
+    description:
+      '소유자를 뺀, 획을 하나라도 그린 참여자 수. "소유자 외 N명"에 씁니다.',
+  })
+  otherParticipantCount: number;
+
+  @ApiProperty({
+    description:
+      '그림이 있는 곳을 담은 썸네일 URL. 아직 없거나 그림이 없으면 null',
+    nullable: true,
+    type: 'string',
+  })
+  thumbnail: string | null;
+
+  @ApiProperty({ description: '마지막으로 그림이나 설정이 바뀐 시각' })
+  updatedAt: Date;
+}
+
+export class MyBoardsResponse extends CursorResponse {
+  @ApiProperty({
+    type: [MyBoardResponse],
+    description:
+      '내가 만들었거나 들어갔거나 초대받은 보드 중 지금 들어갈 수 있는 것. 최근에 들어간 순서',
+  })
+  boards: MyBoardResponse[];
+}
+
+export class BoardThumbnailUploadUrlResponse {
+  @ApiProperty({
+    description:
+      '이 보드의 썸네일을 방금 다른 참여자가 올려서 이번에는 건너뜀. true면 uploadUrl·imageName이 null이고 retryAfterMs 뒤에 다시 요청합니다.',
+  })
+  skipped: boolean;
+
+  @ApiProperty({
+    nullable: true,
+    type: 'number',
+    description: '건너뛰었을 때 다시 요청할 수 있기까지 남은 시간(ms)',
+  })
+  retryAfterMs: number | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: 'string',
+    description: '이 주소로 PUT(Content-Type: image/webp)',
+  })
+  uploadUrl: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: 'string',
+    description: '업로드한 뒤 썸네일 저장 API에 보낼 이름',
+    example: 'v2/board-thumbnail/{boardId}/{UUID}_480x480.webp',
+  })
+  imageName: string | null;
 }

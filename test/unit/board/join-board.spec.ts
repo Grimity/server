@@ -7,6 +7,7 @@ import { Prisma } from '@prisma/client';
 import { createHmac } from 'crypto';
 import * as request from 'supertest';
 import { globalPipe } from 'src/core/pipe/global.pipe';
+import { RedisService } from 'src/database/redis/redis.service';
 import { WebSessionService } from 'src/module/auth/web-session.service';
 import { BoardModule } from 'src/module/board/board.module';
 
@@ -108,6 +109,8 @@ describe('POST /boards/:id/join', () => {
           };
         }
         if (token === JwtService) return jwt;
+        // 썸네일 간격 제한에만 쓴다. 이 스펙에서는 부르지 않는다.
+        if (token === RedisService) return { pubClient: {} };
         if (token === WebSessionService) {
           return { authenticateRequest, readCookie };
         }
@@ -137,6 +140,7 @@ describe('POST /boards/:id/join', () => {
       id: userId,
       name: '유저',
       image: 'profile/a.jpg',
+      url: 'yuzer',
     });
   });
 
@@ -218,6 +222,7 @@ describe('POST /boards/:id/join', () => {
         type: 'GUEST',
         name: '졸린 수달',
         image: null,
+        url: null,
       });
       expect(findGuest).toHaveBeenCalledWith({
         where: { id: guestId, boardId, userId: null, name: { not: null } },
@@ -281,11 +286,13 @@ describe('POST /boards/:id/join', () => {
         type: 'USER',
         name: '유저',
         image: 'https://image.test/profile/a.jpg',
+        url: 'yuzer',
       });
+      expect(body.linkPermission).toBe('NONE');
       expect(upsertMember).toHaveBeenCalledWith({
         where: { boardId_userId: { boardId, userId } },
         create: { boardId, userId },
-        update: {},
+        update: { visitedAt: expect.any(Date) },
         select: { id: true },
       });
       expect(decodeBoardToken(body.boardToken)).toMatchObject({

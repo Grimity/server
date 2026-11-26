@@ -567,6 +567,8 @@ model Board {
   linkPermission BoardLinkPermission @default(EDIT)
   lastSeq        Int                 @default(0) // 마지막으로 매긴 변경 순서. 보드 행을 잠그고 올린다
   maxMembers     Int? // 동시 참여 인원. null이면 서버 기본값(BOARD_MAX_MEMBERS)
+  thumbnail      String? // 목록 썸네일 이미지 키(S3). 그린 사람의 브라우저가 그림 범위를 그려 올린다
+  thumbnailSeq   Int                 @default(0) // 썸네일이 반영한 변경 순서. 더 오래된 썸네일로 덮어쓰지 않는다
   createdAt      DateTime            @default(now())
   updatedAt      DateTime            @updatedAt
 
@@ -587,6 +589,7 @@ model BoardMember {
   userId     String?                @db.Uuid
   name       String?                @db.VarChar(30) // 게스트 이름. 로그인 사용자는 User.name을 쓴다
   permission BoardMemberPermission? // null이면 링크로 들어온 참여자
+  visitedAt  DateTime               @default(now()) // 마지막 입장(초대받으면 초대 시각). 이어 그리기 목록 순서
   createdAt  DateTime               @default(now())
 
   board   Board         @relation(fields: [boardId], references: [id], onDelete: Cascade)
@@ -597,7 +600,7 @@ model BoardMember {
   // NULL끼리는 겹치지 않으므로 게스트 여러 명과 로그인 사용자 여러 명이 함께 있을 수 있다.
   @@unique([boardId, userId])
   @@unique([boardId, name])
-  @@index([userId])
+  @@index([userId, visitedAt(sort: Desc)])
 }
 
 enum BoardStrokeTool {

@@ -3,7 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
 import { BoardLinkPermission, BoardMemberPermission } from '@prisma/client';
-import { randomInt } from 'crypto';
+import { randomInt, randomUUID } from 'crypto';
+import { RedisService } from 'src/database/redis/redis.service';
+import { S3Service } from 'src/infrastructure/s3/s3.service';
 import { getImageUrl } from 'src/shared/util/get-image-url';
 import { IdResponse } from 'src/shared/response/id.response';
 import { DEFAULT_BOARD_MAX_MEMBERS } from './board-limits';
@@ -12,16 +14,36 @@ import { BoardStrokeService } from './board-stroke.service';
 import { BoardTokenClaims, BoardTokenService } from './board-token.service';
 import type { BoardChange } from './board.protocol';
 import {
+  BoardThumbnailUploadUrlRequest,
+  UpdateBoardRequest,
+  UpdateBoardThumbnailRequest,
+} from './dto/board.request';
+import {
+  BoardInvitesResponse,
   BoardMemberResponse,
+  BoardParticipantsResponse,
   BoardPermission,
+  BoardSettingsResponse,
   BoardSnapshotResponse,
+  BoardThumbnailUploadUrlResponse,
   JoinBoardResponse,
+  MyBoardsResponse,
 } from './dto/board.response';
 import { createGuestName } from './guest-name';
 import { BoardReader } from './repository/board.reader';
 import { BoardWriter } from './repository/board.writer';
 
 const GUEST_NAME_ATTEMPTS = 5;
+const DEFAULT_BOARD_TITLE = '새 그리미티 보드';
+const MY_BOARDS_DEFAULT_SIZE = 20;
+/** 보드 웹이 만드는 썸네일 크기(정사각형) */
+const BOARD_THUMBNAIL_SIZE = 480;
+/**
+ * 보드당 썸네일 업로드 간격. 여러 명이 그려도 이 간격에 한 번만 업로드 주소를 내준다.
+ * 서버가 여러 대여도 같은 Redis 키로 판단한다.
+ */
+const BOARD_THUMBNAIL_INTERVAL_MS = 2 * 60_000;
+const thumbnailGateKey = (boardId: string) => `board:${boardId}:thumbnail`;
 
 type JoinableBoard = {
   id: string;
@@ -49,6 +71,8 @@ export class BoardService {
     private readonly boardStroke: BoardStrokeService,
     private readonly realtime: BoardRealtimeService,
     private readonly txHost: TransactionHost<TransactionalAdapterPrisma>,
+    private readonly s3: S3Service,
+    private readonly redis: RedisService,
   ) {
     const configured = Number(config.get<string>('BOARD_MAX_MEMBERS'));
     this.defaultMaxMembers =
@@ -57,8 +81,246 @@ export class BoardService {
         : DEFAULT_BOARD_MAX_MEMBERS;
   }
 
+  /** 제목은 "새 그리미티 보드 N". N은 이 사용자가 만든 보드 수 + 1(지운 보드가 있으면 겹칠 수 있다). */
   async create(userId: string): Promise<IdResponse> {
-    return await this.boardWriter.create(userId);
+    const count = await this.boardReader.countOwnedBoards(userId);
+    return await this.boardWriter.create(
+      userId,
+      `${DEFAULT_BOARD_TITLE} ${count + 1}`,
+    );
+  }
+
+  async getMyBoards(
+    userId: string,
+    cursor: string | undefined,
+    size = MY_BOARDS_DEFAULT_SIZE,
+  ): Promise<MyBoardsResponse> {
+    const rows = await this.boardReader.findMyBoards(
+      userId,
+      parseMyBoardsCursor(cursor),
+      size,
+    );
+    const drawers = await this.boardReader.findDrawers(
+      rows.map((row) => row.board.id),
+    );
+    const last = rows.length === size ? rows[rows.length - 1] : null;
+    return {
+      nextCursor: last ? `${last.visitedAt.toISOString()}_${last.id}` : null,
+      boards: rows.map(({ board }) => ({
+        id: board.id,
+        title: board.title,
+        isOwner: board.ownerId === userId,
+        owner: {
+          id: board.owner.id,
+          name: board.owner.name,
+          image: getImageUrl(board.owner.image),
+          url: board.owner.url,
+        },
+        otherParticipantCount: drawers.filter(
+          (drawer) =>
+            drawer.boardId === board.id && drawer.userId !== board.ownerId,
+        ).length,
+        updatedAt: board.updatedAt,
+        thumbnail: getImageUrl(board.thumbnail),
+      })),
+    };
+  }
+
+  /** 보드 정보 화면의 참여자. 게스트도 보므로 보드 토큰으로 인증한다. */
+  async getParticipants(
+    boardId: string,
+    token: string | undefined,
+  ): Promise<BoardParticipantsResponse> {
+    await this.verifyBoardToken(boardId, token);
+    const board = await this.boardReader.findOneById(boardId);
+    if (!board) {
+      throw new HttpException('BOARD', 404);
+    }
+    const rows = await this.boardReader.findParticipants(
+      boardId,
+      board.ownerId,
+    );
+    const participants = rows.map((row) => ({
+      id: row.id,
+      userId: row.userId,
+      type: row.userId ? ('USER' as const) : ('GUEST' as const),
+      name: row.user?.name ?? row.name ?? '',
+      image: getImageUrl(row.user?.image ?? null),
+      url: row.user?.url ?? null,
+      isOwner: row.userId === board.ownerId,
+    }));
+    // 소유자를 맨 앞에 둔다.
+    participants.sort((a, b) => Number(b.isOwner) - Number(a.isOwner));
+    return { participants };
+  }
+
+  /**
+   * 제목·링크 권한 바꾸기(소유자만). 접속 중인 참여자에게 알리고,
+   * 링크 권한을 NONE으로 바꾸면 초대받지 않은 참여자를 내보낸다.
+   */
+  async update(
+    boardId: string,
+    userId: string,
+    { title, linkPermission }: UpdateBoardRequest,
+  ): Promise<BoardSettingsResponse> {
+    const board = await this.getOwnedBoard(boardId, userId);
+    const updated =
+      title === undefined && linkPermission === undefined
+        ? {
+            id: board.id,
+            title: board.title,
+            linkPermission: board.linkPermission,
+          }
+        : await this.boardWriter.update(boardId, { title, linkPermission });
+
+    if (
+      updated.title !== board.title ||
+      updated.linkPermission !== board.linkPermission
+    ) {
+      this.realtime.emitUpdated(boardId, {
+        title: updated.title,
+        linkPermission: updated.linkPermission,
+      });
+    }
+    if (
+      board.linkPermission === BoardLinkPermission.EDIT &&
+      updated.linkPermission === BoardLinkPermission.NONE
+    ) {
+      await this.disconnectUninvited(boardId, board.ownerId);
+    }
+    return updated;
+  }
+
+  /**
+   * 썸네일 업로드 URL. 참여자 누구나(게스트 포함) 그린 뒤에 올리므로 보드 토큰으로 인증한다.
+   * 보드당 BOARD_THUMBNAIL_INTERVAL_MS에 한 번만 내주고, 그 사이 요청은 남은 시간과 함께 건너뛴다.
+   * 떠나는 참여자의 마지막 그림(leaving)은 제한 없이 받고, 간격을 다시 센다.
+   */
+  async createThumbnailUploadUrl(
+    boardId: string,
+    token: string | undefined,
+    { leaving = false }: BoardThumbnailUploadUrlRequest,
+  ): Promise<BoardThumbnailUploadUrlResponse> {
+    await this.verifyBoardToken(boardId, token);
+    const key = thumbnailGateKey(boardId);
+    const client = this.redis.pubClient;
+    if (leaving) {
+      await client.set(key, '1', 'PX', BOARD_THUMBNAIL_INTERVAL_MS);
+    } else {
+      const acquired = await client.set(
+        key,
+        '1',
+        'PX',
+        BOARD_THUMBNAIL_INTERVAL_MS,
+        'NX',
+      );
+      if (acquired !== 'OK') {
+        const ttl = await client.pttl(key);
+        return {
+          skipped: true,
+          // 키가 막 만료됐으면(-2) 바로 다시 요청해도 된다.
+          retryAfterMs: ttl > 0 ? ttl : 0,
+          uploadUrl: null,
+          imageName: null,
+        };
+      }
+    }
+    const size = BOARD_THUMBNAIL_SIZE;
+    const imageName = `v2/board-thumbnail/${boardId}/${randomUUID()}_${size}x${size}.webp`;
+    return {
+      skipped: false,
+      retryAfterMs: null,
+      uploadUrl: await this.s3.createImageUploadUrl(imageName),
+      imageName,
+    };
+  }
+
+  /** 올린 썸네일을 보드에 연결한다. 더 오래된 변경을 담은 썸네일이면 무시한다. */
+  async setThumbnail(
+    boardId: string,
+    token: string | undefined,
+    { imageName, seq }: UpdateBoardThumbnailRequest,
+  ): Promise<void> {
+    await this.verifyBoardToken(boardId, token);
+    if (
+      imageName !== null &&
+      !imageName.startsWith(`v2/board-thumbnail/${boardId}/`)
+    ) {
+      throw new HttpException('BOARD_THUMBNAIL', 400);
+    }
+    const board = await this.boardReader.findOneById(boardId);
+    if (!board) {
+      throw new HttpException('BOARD', 404);
+    }
+    if (seq > board.lastSeq) {
+      throw new HttpException('BOARD_THUMBNAIL_SEQ', 400);
+    }
+    await this.boardWriter.setThumbnail(boardId, imageName, seq);
+  }
+
+  async delete(boardId: string, userId: string): Promise<void> {
+    await this.getOwnedBoard(boardId, userId);
+    await this.boardWriter.delete(boardId);
+    // 다시 입장하다 404를 받아 "보드를 찾을 수 없어요"를 보여 준다.
+    await this.realtime.disconnectWhere(boardId, () => true);
+  }
+
+  async getInvites(
+    boardId: string,
+    userId: string,
+  ): Promise<BoardInvitesResponse> {
+    const board = await this.getOwnedBoard(boardId, userId);
+    const rows = await this.boardReader.findInvitedUsers(
+      boardId,
+      board.ownerId,
+    );
+    return {
+      users: rows.flatMap(({ user }) =>
+        user
+          ? [
+              {
+                id: user.id,
+                name: user.name,
+                image: getImageUrl(user.image),
+                url: user.url,
+              },
+            ]
+          : [],
+      ),
+    };
+  }
+
+  async invite(
+    boardId: string,
+    userId: string,
+    targetUserId: string,
+  ): Promise<void> {
+    const board = await this.getOwnedBoard(boardId, userId);
+    if (targetUserId === board.ownerId) {
+      throw new HttpException('BOARD_OWNER', 400);
+    }
+    if (!(await this.boardReader.findUser(targetUserId))) {
+      throw new HttpException('USER', 404);
+    }
+    await this.boardWriter.invite(boardId, targetUserId);
+  }
+
+  async revokeInvite(
+    boardId: string,
+    userId: string,
+    targetUserId: string,
+  ): Promise<void> {
+    const board = await this.getOwnedBoard(boardId, userId);
+    if (targetUserId === board.ownerId) {
+      throw new HttpException('BOARD_OWNER', 400);
+    }
+    const revoked = await this.boardWriter.revokeInvite(boardId, targetUserId);
+    if (revoked && board.linkPermission === BoardLinkPermission.NONE) {
+      await this.realtime.disconnectWhere(
+        boardId,
+        (socket) => socket.data.member.userId === targetUserId,
+      );
+    }
   }
 
   async join(
@@ -147,12 +409,40 @@ export class BoardService {
     token: string | undefined,
     cursor: number,
   ): Promise<BoardSnapshotResponse> {
+    await this.verifyBoardToken(boardId, token);
+    return await this.boardStroke.getSnapshot(boardId, cursor);
+  }
+
+  private async verifyBoardToken(boardId: string, token: string | undefined) {
     const claims = this.boardToken.verify(token);
     if (!claims || claims.boardId !== boardId) {
       throw new HttpException('BOARD_TOKEN', 401);
     }
-    await this.verifyConnection(claims);
-    return await this.boardStroke.getSnapshot(boardId, cursor);
+    return await this.verifyConnection(claims);
+  }
+
+  private async getOwnedBoard(boardId: string, userId: string) {
+    const board = await this.boardReader.findOneById(boardId);
+    if (!board) {
+      throw new HttpException('BOARD', 404);
+    }
+    if (board.ownerId !== userId) {
+      throw new HttpException('BOARD_OWNER', 403);
+    }
+    return board;
+  }
+
+  /** 링크 권한이 NONE이 되면 소유자와 초대받은 사람만 남긴다. */
+  private async disconnectUninvited(boardId: string, ownerId: string) {
+    const invited = await this.boardReader.findInvitedUsers(boardId, ownerId);
+    const allowed = new Set<string>([ownerId]);
+    for (const { user } of invited) if (user) allowed.add(user.id);
+    await this.realtime.disconnectWhere(
+      boardId,
+      (socket) =>
+        socket.data.member.userId === null ||
+        !allowed.has(socket.data.member.userId),
+    );
   }
 
   private isOwner(board: JoinableBoard, userId: string | null) {
@@ -207,6 +497,7 @@ export class BoardService {
       type: 'USER',
       name: user.name,
       image: getImageUrl(user.image),
+      url: user.url,
     };
   }
 
@@ -227,6 +518,7 @@ export class BoardService {
       type: 'GUEST',
       name: guest.name ?? '',
       image: null,
+      url: null,
     };
   }
 
@@ -303,6 +595,7 @@ export class BoardService {
       id: board.id,
       title: board.title,
       permission,
+      linkPermission: board.linkPermission,
       isOwner: member.userId !== null && board.ownerId === member.userId,
       member,
       claimedGuestId,
@@ -313,8 +606,26 @@ export class BoardService {
         type: member.type,
         name: member.name,
         image: member.image,
+        url: member.url,
         permission,
       }),
     };
   }
 }
+
+/** "{visitedAt ISO}_{BoardMember.id}". 형식이 틀리면 400 */
+function parseMyBoardsCursor(
+  cursor: string | undefined,
+): { visitedAt: Date; id: string } | null {
+  if (!cursor) return null;
+  const at = cursor.lastIndexOf('_');
+  const visitedAt = new Date(cursor.slice(0, at));
+  const id = cursor.slice(at + 1);
+  if (at < 0 || Number.isNaN(visitedAt.getTime()) || !UUID_PATTERN.test(id)) {
+    throw new HttpException('CURSOR', 400);
+  }
+  return { visitedAt, id };
+}
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
