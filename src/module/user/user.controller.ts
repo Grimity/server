@@ -155,8 +155,7 @@ export class UserController {
       '유저별 게시글 조회 - 일관성을 위해서 경로는 이렇게하지만 accT는 있어야합니다',
   })
   @ApiResponse({ status: 200, type: [MyPostResponse] })
-  // @ApiCookieAuth()
-  @UseGuards(JwtGuard)
+  // @UseGuards(JwtGuard)
   @Get(':id/posts')
   async getPosts(
     // @CurrentUser() userId: string,
