@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { convertCode } from 'src/shared/util/convert-prisma-error-code';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
+import { ClientInfo } from 'src/shared/types/client-info';
 
 @Injectable()
 export class UserWriter {
@@ -21,6 +22,25 @@ export class UserWriter {
       },
       select: { id: true },
     });
+  }
+
+  /**
+   * url이 이미 쓰이고 있으면 null을 돌려준다. 호출한 쪽에서 다른 url로 다시 시도한다.
+   * 다른 유니크 위반(예: 같은 name으로 동시에 가입)은 그대로 던진다.
+   */
+  async createUnlessUrlTaken(input: CreateInput) {
+    try {
+      return await this.create(input);
+    } catch (e) {
+      if (
+        e instanceof Prisma.PrismaClientKnownRequestError &&
+        convertCode(e.code) === 'UNIQUE_CONSTRAINT' &&
+        (e.meta?.target as string[] | undefined)?.includes('url')
+      ) {
+        return null;
+      }
+      throw e;
+    }
   }
 
   async update(id: string, input: UpdateInput) {
@@ -189,6 +209,27 @@ export class UserWriter {
       }
       throw e;
     }
+  }
+
+  async touchWebSession(
+    userId: string,
+    token: string,
+    client: ClientInfo,
+    cutoff: Date,
+  ) {
+    if (client.type !== 'WEB') return false;
+    const result = await this.txHost.tx.refreshToken.updateMany({
+      where: {
+        userId,
+        token,
+        type: 'WEB',
+        device: client.device,
+        model: client.model,
+        updatedAt: { gt: cutoff },
+      },
+      data: { updatedAt: new Date() },
+    });
+    return result.count === 1;
   }
 
   async deleteRefreshToken(userId: string, token: string) {
