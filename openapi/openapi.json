@@ -198,6 +198,7 @@
     },
     "/auth/refresh": {
       "get": {
+        "description": "Authorization 헤더의 refreshToken을 우선 사용합니다. 헤더가 없을 때만 공유 쿠키를 사용하며, 잘못된 헤더는 쿠키로 우회하지 않습니다.",
         "operationId": "auth_refresh",
         "parameters": [
           {
@@ -247,10 +248,13 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
-        "summary": "토큰 재발급 - refT를 담아야함",
+        "summary": "토큰 재발급",
         "tags": [
           "auth"
         ]
@@ -258,6 +262,7 @@
     },
     "/auth/logout": {
       "post": {
+        "description": "헤더 refreshToken을 우선 사용하고, 헤더가 없으면 공유 쿠키를 사용합니다. 다른 계정의 쿠키는 헤더 인증 결과나 로그아웃에 영향을 주지 않습니다.",
         "operationId": "auth_logout",
         "parameters": [
           {
@@ -300,10 +305,13 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
-        "summary": "로그아웃 - refT를 담아야함",
+        "summary": "로그아웃",
         "tags": [
           "auth"
         ]
@@ -431,6 +439,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -480,6 +491,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -546,6 +560,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -663,6 +680,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -804,6 +824,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -977,6 +1000,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -1023,6 +1049,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1073,6 +1102,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -1119,6 +1151,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1176,6 +1211,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1235,6 +1273,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -1272,6 +1313,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1323,6 +1367,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -1360,6 +1407,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1411,6 +1461,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -1461,6 +1514,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -1498,6 +1554,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1546,6 +1605,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -1593,6 +1655,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1658,6 +1723,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1732,6 +1800,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -1778,6 +1849,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1837,6 +1911,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -1903,6 +1980,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -1967,6 +2047,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -2033,6 +2116,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -2101,6 +2187,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -2150,6 +2239,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -2222,6 +2314,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -2266,6 +2361,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -2313,6 +2411,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -2380,6 +2481,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -2417,6 +2521,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -2475,6 +2582,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -2524,6 +2634,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -2609,6 +2722,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -2685,6 +2801,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -2749,6 +2868,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -2815,6 +2937,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -2880,6 +3005,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -2948,6 +3076,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -3004,6 +3135,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -3126,6 +3260,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -3183,6 +3320,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -3229,6 +3369,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -3289,6 +3432,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -3335,6 +3481,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -3461,6 +3610,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -3728,6 +3880,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -3795,6 +3950,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -3851,6 +4009,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -3972,6 +4133,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4018,6 +4182,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -4078,6 +4245,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4124,6 +4294,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -4192,6 +4365,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4242,6 +4418,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4291,6 +4470,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -4350,6 +4532,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -4418,6 +4603,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4464,6 +4652,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -4525,6 +4716,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4581,6 +4775,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -4641,6 +4838,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4700,6 +4900,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4757,6 +4960,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4807,6 +5013,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4845,6 +5054,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4882,6 +5094,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -4932,6 +5147,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -4978,6 +5196,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -5036,6 +5257,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -5092,6 +5316,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -5152,6 +5379,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -5211,6 +5441,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -5268,6 +5501,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -5317,6 +5553,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -5374,6 +5613,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -5448,6 +5690,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -5497,6 +5742,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -5557,6 +5805,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -5612,6 +5863,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -5682,6 +5936,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -5740,6 +5997,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -5810,6 +6070,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -5883,6 +6146,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -5942,6 +6208,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -5998,6 +6267,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -6157,6 +6429,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -6227,6 +6502,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -6284,6 +6562,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -6352,6 +6633,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -6430,6 +6714,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -6507,6 +6794,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -6583,6 +6873,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -6671,6 +6964,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -6758,6 +7054,9 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
@@ -6834,6 +7133,9 @@
           }
         },
         "security": [
+          {
+            "cookie": []
+          },
           {
             "bearer": []
           }
@@ -6922,12 +7224,901 @@
         },
         "security": [
           {
+            "cookie": []
+          },
+          {
             "bearer": []
           }
         ],
         "summary": "커미션 후기(유저 평가) 작성",
         "tags": [
           "commission-works"
+        ]
+      }
+    },
+    "/boards": {
+      "post": {
+        "description": "입력값 없이 기본 제목(\"새 그리미티 보드 N\", N은 내가 만든 보드 수 + 1)과 EDIT 링크 권한으로 생성하고, 로그인한 사용자를 소유자 및 EDIT 권한의 멤버로 등록합니다.",
+        "operationId": "board_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "보드 생성",
+        "tags": [
+          "boards"
+        ]
+      },
+      "get": {
+        "description": "내가 만들었거나 들어갔거나 초대받은 보드 중 지금 들어갈 수 있는 것을 최근에 들어간 순서로 돌려줍니다.",
+        "operationId": "board_getMyBoards",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "이전 응답의 nextCursor. 처음에는 보내지 않습니다.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "size",
+            "required": false,
+            "in": "query",
+            "description": "기본 20",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyBoardsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "내 보드 목록",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/boards/{id}/join": {
+      "post": {
+        "description": "로그인·비로그인 모두 호출할 수 있습니다. 소유자이거나 개별 초대로 권한을 받았거나 링크 권한이 EDIT이면 입장하고, 소켓 연결용 보드 토큰을 발급합니다. 입장한 사람은 모두 보드 참여자로 기록됩니다. 링크로 입장한 사람은 권한 없이 기록되므로, 링크 권한을 NONE으로 바꾸면 더 이상 입장할 수 없습니다. 비로그인 사용자는 형용사+동물 이름의 게스트로 입장하며, 이전 보드 토큰을 보내면 같은 게스트로 다시 입장합니다. 로그인한 상태로 이전 게스트 토큰을 보내면 그 게스트를 계정에 연결합니다. Authorization 헤더를 보냈는데 유효하지 않으면 게스트로 바꾸지 않고 401을 반환합니다.",
+        "operationId": "board_join",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinBoardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinBoardResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "헤더 토큰이 유효하지 않음, 또는 비로그인 사용자가 링크 권한 NONE 보드에 입장",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "로그인 사용자가 초대받지 않았는데 링크 권한이 NONE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "보드 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "동시 참여 인원이 가득 참",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "보드 입장",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/boards/{id}/snapshot": {
+      "get": {
+        "description": "지금 보이는 획을 seq 순서로 페이지 단위로 돌려줍니다. 입장 API가 발급한 보드 토큰으로 인증합니다. 첫 페이지의 lastSeq 이후 변경은 소켓(board:changed, strokes:sync)으로 이어 받습니다.",
+        "operationId": "board_snapshot",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "이전 응답의 nextCursor. 처음에는 보내지 않습니다.",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "x-board-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardSnapshotResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "보드 토큰이 없거나 만료됨",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "접근 권한 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "보드 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "보드 스냅샷",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/boards/{id}": {
+      "patch": {
+        "description": "제목과 링크 권한을 바꿉니다. 소유자만 할 수 있습니다. 접속 중인 참여자에게 소켓 board:updated로 알리고, 링크 권한을 NONE으로 바꾸면 소유자와 초대받은 사람이 아닌 참여자의 연결을 끊습니다.",
+        "operationId": "board_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBoardRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardSettingsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "소유자가 아님",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "보드 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "보드 설정 변경",
+        "tags": [
+          "boards"
+        ]
+      },
+      "delete": {
+        "description": "소유자만 할 수 있습니다. 그림과 참여자 기록이 모두 지워지고 되돌릴 수 없습니다. 접속 중인 참여자의 연결을 끊습니다.",
+        "operationId": "board_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "소유자가 아님",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "보드 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "보드 삭제",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/boards/{id}/participants": {
+      "get": {
+        "description": "소유자와 획을 하나라도 그린 참여자입니다. 접속 여부는 소켓 접속자 목록과 합쳐 판단합니다. 입장 API가 발급한 보드 토큰으로 인증합니다.",
+        "operationId": "board_participants",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-board-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardParticipantsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "보드 토큰이 없거나 만료됨",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "접근 권한 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "보드 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "보드 참여자",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/boards/{id}/thumbnail/upload-url": {
+      "post": {
+        "description": "그림을 바꾼 참여자의 브라우저가 그림 범위를 webp로 그려 올립니다. 보드 토큰으로 인증합니다. 받은 uploadUrl로 PUT한 뒤 썸네일 저장 API를 부릅니다. 보드당 2분에 한 번만 주소를 내주고, 그 사이에는 skipped와 retryAfterMs를 돌려줍니다. 보드를 떠날 때(leaving)는 제한이 없습니다.",
+        "operationId": "board_thumbnailUploadUrl",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-board-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BoardThumbnailUploadUrlRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardThumbnailUploadUrlResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "보드 토큰이 없거나 만료됨",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "접근 권한 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "썸네일 업로드 URL 발급",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/boards/{id}/thumbnail": {
+      "put": {
+        "description": "업로드한 썸네일을 보드에 연결합니다. seq가 지금 썸네일보다 오래됐으면 무시합니다(204). 보드 토큰으로 인증합니다.",
+        "operationId": "board_setThumbnail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-board-token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBoardThumbnailRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "이 보드의 썸네일 이름이 아니거나 seq가 보드보다 앞섬",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "보드 토큰이 없거나 만료됨",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "접근 권한 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "썸네일 저장",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/boards/{id}/invites": {
+      "get": {
+        "description": "소유자만",
+        "operationId": "board_getInvites",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BoardInvitesResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "소유자가 아님",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "보드 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "초대한 사용자 목록",
+        "tags": [
+          "boards"
+        ]
+      }
+    },
+    "/boards/{id}/invites/{userId}": {
+      "put": {
+        "description": "소유자만. 초대받은 사용자는 링크 권한이 NONE이어도 들어올 수 있습니다. 이미 초대했으면 그대로 둡니다. 알림은 보내지 않습니다.",
+        "operationId": "board_invite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "소유자 자신을 초대함",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "소유자가 아님",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "보드 또는 사용자 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "사용자 초대",
+        "tags": [
+          "boards"
+        ]
+      },
+      "delete": {
+        "description": "소유자만. 그 사용자가 그린 그림은 남습니다. 링크 권한이 NONE이면 접속 중인 그 사용자의 연결을 끊습니다.",
+        "operationId": "board_revokeInvite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "400": {
+            "description": "소유자 자신",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "소유자가 아님",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "보드 없음",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "cookie": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "초대 취소",
+        "tags": [
+          "boards"
         ]
       }
     }
@@ -6946,6 +8137,11 @@
         "scheme": "bearer",
         "bearerFormat": "JWT",
         "type": "http"
+      },
+      "cookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "grimity_session"
       }
     },
     "schemas": {
@@ -7046,7 +8242,7 @@
             "type": "string",
             "minLength": 2,
             "maxLength": 20,
-            "description": "id필드말고 url 필드를 써주세요"
+            "description": "보내지 않으면 서버가 `user_` + 영문 소문자·숫자 8자로 만듭니다(가입 후 변경 가능)"
           }
         },
         "required": [
@@ -10656,6 +11852,525 @@
         "required": [
           "status",
           "errorCode"
+        ]
+      },
+      "JoinBoardRequest": {
+        "type": "object",
+        "properties": {
+          "boardToken": {
+            "type": "string",
+            "description": "이전 입장에서 받은 보드 토큰. 비로그인 사용자가 같은 게스트 신원(내 그림)을 유지하려면 보냅니다. 만료돼도 됩니다."
+          }
+        }
+      },
+      "BoardPermission": {
+        "type": "string",
+        "enum": [
+          "EDIT"
+        ]
+      },
+      "BoardLinkPermission": {
+        "type": "string",
+        "enum": [
+          "NONE",
+          "EDIT"
+        ]
+      },
+      "BoardMemberType": {
+        "type": "string",
+        "enum": [
+          "USER",
+          "GUEST"
+        ]
+      },
+      "BoardMemberResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "보드 참여자 ID. 로그인 사용자와 게스트 모두 이 값으로 구분"
+          },
+          "userId": {
+            "type": "string",
+            "description": "로그인 사용자의 userId. 게스트는 null",
+            "nullable": true
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardMemberType"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "example": "https://image.grimity.com/profile/{UUID}.jpg",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "description": "로그인 사용자의 프로필 URL(@아이디). 게스트는 null",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "type",
+          "name",
+          "image",
+          "url"
+        ]
+      },
+      "JoinBoardResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "permission": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardPermission"
+              }
+            ]
+          },
+          "linkPermission": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardLinkPermission"
+              }
+            ]
+          },
+          "member": {
+            "$ref": "#/components/schemas/BoardMemberResponse"
+          },
+          "isOwner": {
+            "type": "boolean",
+            "description": "보드 소유자 여부. 소유자의 지우개는 모든 사람의 그림을 지웁니다."
+          },
+          "claimedGuestId": {
+            "type": "string",
+            "description": "로그인 사용자가 이전 게스트 토큰을 보내 이번 요청에서 계정에 연결된 게스트의 참여자 ID. 연결하지 않았으면 null",
+            "nullable": true
+          },
+          "boardToken": {
+            "type": "string",
+            "description": "보드 소켓 연결에 쓰는 토큰. 비로그인 사용자는 저장해 두었다가 다시 입장할 때 보냅니다."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "permission",
+          "linkPermission",
+          "member",
+          "isOwner",
+          "claimedGuestId",
+          "boardToken"
+        ]
+      },
+      "BoardStrokeTool": {
+        "type": "string",
+        "enum": [
+          "pen",
+          "eraser"
+        ]
+      },
+      "BoardBrushResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ]
+      },
+      "BoardEraseScope": {
+        "type": "string",
+        "enum": [
+          "own",
+          "all"
+        ]
+      },
+      "BoardStrokeResponse": {
+        "type": "object",
+        "properties": {
+          "v": {
+            "type": "number",
+            "description": "획 스키마 버전"
+          },
+          "id": {
+            "type": "string",
+            "description": "클라이언트가 만든 획 ID"
+          },
+          "seq": {
+            "type": "number",
+            "description": "보드 안의 변경 순서. 작은 것부터 그립니다."
+          },
+          "authorId": {
+            "type": "string",
+            "description": "작성자 BoardMember.id"
+          },
+          "tool": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardStrokeTool"
+              }
+            ]
+          },
+          "brush": {
+            "$ref": "#/components/schemas/BoardBrushResponse"
+          },
+          "color": {
+            "type": "string",
+            "example": "#35373c"
+          },
+          "size": {
+            "type": "number"
+          },
+          "eraseScope": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardEraseScope"
+              }
+            ]
+          },
+          "channels": {
+            "description": "points 한 점의 값 순서",
+            "example": [
+              "x",
+              "y",
+              "pressure",
+              "t",
+              "tiltX",
+              "tiltY"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "points": {
+            "description": "channels 길이 × 점 개수만큼의 숫자",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "v",
+          "id",
+          "seq",
+          "authorId",
+          "tool",
+          "brush",
+          "color",
+          "size",
+          "eraseScope",
+          "channels",
+          "points"
+        ]
+      },
+      "BoardSnapshotResponse": {
+        "type": "object",
+        "properties": {
+          "lastSeq": {
+            "type": "number",
+            "description": "이 페이지를 읽기 직전의 마지막 변경 순서. 첫 페이지의 값 이후 변경을 소켓으로 이어 받습니다."
+          },
+          "strokes": {
+            "description": "지금 보이는 획. seq 오름차순",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardStrokeResponse"
+            }
+          },
+          "nextCursor": {
+            "type": "number",
+            "description": "다음 페이지의 cursor. 마지막 페이지면 null",
+            "nullable": true
+          }
+        },
+        "required": [
+          "lastSeq",
+          "strokes",
+          "nextCursor"
+        ]
+      },
+      "BoardUserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "userId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "description": "프로필 URL(@아이디)"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "image",
+          "url"
+        ]
+      },
+      "MyBoardResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "isOwner": {
+            "type": "boolean"
+          },
+          "owner": {
+            "$ref": "#/components/schemas/BoardUserResponse"
+          },
+          "otherParticipantCount": {
+            "type": "number",
+            "description": "소유자를 뺀, 획을 하나라도 그린 참여자 수. \"소유자 외 N명\"에 씁니다."
+          },
+          "thumbnail": {
+            "type": "string",
+            "description": "그림이 있는 곳을 담은 썸네일 URL. 아직 없거나 그림이 없으면 null",
+            "nullable": true
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "마지막으로 그림이나 설정이 바뀐 시각"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "isOwner",
+          "owner",
+          "otherParticipantCount",
+          "thumbnail",
+          "updatedAt"
+        ]
+      },
+      "MyBoardsResponse": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          },
+          "boards": {
+            "description": "내가 만들었거나 들어갔거나 초대받은 보드 중 지금 들어갈 수 있는 것. 최근에 들어간 순서",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyBoardResponse"
+            }
+          }
+        },
+        "required": [
+          "nextCursor",
+          "boards"
+        ]
+      },
+      "UpdateBoardRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50,
+            "description": "보드 제목. 앞뒤 공백을 지우고 1~50자"
+          },
+          "linkPermission": {
+            "description": "NONE: 소유자와 초대한 사람만 들어올 수 있습니다. EDIT: 링크가 있으면 누구나(게스트 포함) 들어와 그릴 수 있습니다.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardLinkPermission"
+              }
+            ]
+          }
+        }
+      },
+      "BoardSettingsResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "linkPermission": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardLinkPermission"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "linkPermission"
+        ]
+      },
+      "BoardParticipantResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "보드 참여자 ID. 로그인 사용자와 게스트 모두 이 값으로 구분"
+          },
+          "userId": {
+            "type": "string",
+            "description": "로그인 사용자의 userId. 게스트는 null",
+            "nullable": true
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BoardMemberType"
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "example": "https://image.grimity.com/profile/{UUID}.jpg",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "description": "로그인 사용자의 프로필 URL(@아이디). 게스트는 null",
+            "nullable": true
+          },
+          "isOwner": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "type",
+          "name",
+          "image",
+          "url",
+          "isOwner"
+        ]
+      },
+      "BoardParticipantsResponse": {
+        "type": "object",
+        "properties": {
+          "participants": {
+            "description": "획을 하나라도 그린 참여자(숨긴 획 포함)와 소유자. 소유자가 먼저, 나머지는 처음 들어온 순서. 탈퇴한 사용자는 빠집니다.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardParticipantResponse"
+            }
+          }
+        },
+        "required": [
+          "participants"
+        ]
+      },
+      "BoardThumbnailUploadUrlRequest": {
+        "type": "object",
+        "properties": {
+          "leaving": {
+            "type": "boolean",
+            "description": "보드를 떠나거나 탭을 가리며 마지막 그림을 올릴 때 true. 이때는 보드당 업로드 간격 제한을 받지 않습니다."
+          }
+        }
+      },
+      "BoardThumbnailUploadUrlResponse": {
+        "type": "object",
+        "properties": {
+          "skipped": {
+            "type": "boolean",
+            "description": "이 보드의 썸네일을 방금 다른 참여자가 올려서 이번에는 건너뜀. true면 uploadUrl·imageName이 null이고 retryAfterMs 뒤에 다시 요청합니다."
+          },
+          "retryAfterMs": {
+            "type": "number",
+            "nullable": true,
+            "description": "건너뛰었을 때 다시 요청할 수 있기까지 남은 시간(ms)"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "이 주소로 PUT(Content-Type: image/webp)"
+          },
+          "imageName": {
+            "type": "string",
+            "nullable": true,
+            "description": "업로드한 뒤 썸네일 저장 API에 보낼 이름",
+            "example": "v2/board-thumbnail/{boardId}/{UUID}_480x480.webp"
+          }
+        },
+        "required": [
+          "skipped",
+          "retryAfterMs",
+          "uploadUrl",
+          "imageName"
+        ]
+      },
+      "UpdateBoardThumbnailRequest": {
+        "type": "object",
+        "properties": {
+          "imageName": {
+            "type": "string",
+            "nullable": true,
+            "description": "업로드 URL 발급 API의 imageName. 그림이 모두 지워졌으면 null을 보내 썸네일을 비웁니다."
+          },
+          "seq": {
+            "type": "number",
+            "description": "이 썸네일이 반영한 마지막 변경 순서(seq). 지금 썸네일보다 오래됐으면 무시합니다."
+          }
+        },
+        "required": [
+          "imageName",
+          "seq"
+        ]
+      },
+      "BoardInvitesResponse": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "description": "개별 초대한 사용자. 최근에 초대한 순서",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BoardUserResponse"
+            }
+          }
+        },
+        "required": [
+          "users"
         ]
       },
       "ErrorResponse": {
