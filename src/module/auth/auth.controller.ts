@@ -76,7 +76,7 @@ export class AuthController {
     );
     if (webSession) {
       await this.webSessions.revokeCookie(this.webSessions.readCookie(request));
-      this.webSessions.writeCookie(response, webSession);
+      this.webSessions.writeCookies(response, webSession);
     }
     return tokens;
   }
@@ -99,7 +99,7 @@ export class AuthController {
     );
     if (webSession) {
       await this.webSessions.revokeCookie(this.webSessions.readCookie(request));
-      this.webSessions.writeCookie(response, webSession);
+      this.webSessions.writeCookies(response, webSession);
     }
     return tokens;
   }
@@ -129,7 +129,7 @@ export class AuthController {
           clientInfo,
           this.webSessions.isBrowserRequest(request),
         );
-    if (webSession) this.webSessions.writeCookie(response, webSession);
+    if (webSession) this.webSessions.writeCookies(response, webSession);
     return tokens;
   }
 
@@ -153,17 +153,18 @@ export class AuthController {
   ) {
     if (request.webSession) {
       await this.webSessions.revoke(userId, request.webSession.sessionId);
-      this.webSessions.clearCookie(response);
+      this.webSessions.clearCookies(response);
       return;
     }
 
     await this.authService.logout(userId, token!, clientInfo);
     if (this.webSessions.isBrowserRequest(request)) {
-      const cookie = this.webSessions.readCookie(request);
       // A header for A must never revoke or clear B's cookie session.
-      if (!cookie || this.webSessions.belongsToUser(cookie, userId)) {
-        await this.webSessions.revokeCookie(cookie);
-        this.webSessions.clearCookie(response);
+      if (this.webSessions.ownsCookies(request, userId)) {
+        await this.webSessions.revokeCookie(
+          this.webSessions.readCookie(request),
+        );
+        this.webSessions.clearCookies(response);
       }
     }
   }

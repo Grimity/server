@@ -6,7 +6,7 @@ import {
   getSchemaPath,
 } from '@nestjs/swagger';
 import { ErrorResponse } from 'src/shared/response/error.response';
-import { WEB_SESSION_COOKIE } from './auth.config';
+import { WEB_REFRESH_COOKIE } from './auth.config';
 
 /**
  * 에러 응답은 컨트롤러에서 `@ApiResponse({ status: 404, description: '...' })`처럼
@@ -53,7 +53,7 @@ export function createSwaggerDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('grimity API')
     .addBearerAuth()
-    .addCookieAuth(WEB_SESSION_COOKIE)
+    .addCookieAuth(WEB_REFRESH_COOKIE)
     .build();
 
   const document = SwaggerModule.createDocument(app, config, {

@@ -35,7 +35,7 @@ describe('POST /boards/:id/join', () => {
   const deleteGuest = jest.fn();
   const findUser = jest.fn();
   const authenticateRequest = jest.fn();
-  const readCookie = jest.fn();
+  const hasCookie = jest.fn();
 
   const board = (linkPermission: 'NONE' | 'EDIT') => ({
     id: boardId,
@@ -112,7 +112,7 @@ describe('POST /boards/:id/join', () => {
         // 썸네일 간격 제한에만 쓴다. 이 스펙에서는 부르지 않는다.
         if (token === RedisService) return { pubClient: {} };
         if (token === WebSessionService) {
-          return { authenticateRequest, readCookie };
+          return { authenticateRequest, hasCookie };
         }
         if (token === ConfigService) {
           return { getOrThrow: () => jwtSecret, get: () => undefined };
@@ -411,7 +411,7 @@ describe('POST /boards/:id/join', () => {
 
     it('웹 세션 쿠키로도 사용자 참여자로 입장한다', async () => {
       findBoard.mockResolvedValue(board('EDIT'));
-      readCookie.mockReturnValue('session');
+      hasCookie.mockReturnValue(true);
       authenticateRequest.mockResolvedValue({ userId });
 
       const { body } = await join().set('Cookie', 'session=test').expect(200);

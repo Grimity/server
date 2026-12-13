@@ -35,7 +35,7 @@ describe('보드 관리', () => {
     .digest('hex');
   const jwt = new JwtService({ secret: jwtSecret });
   const authenticateRequest = jest.fn();
-  const readCookie = jest.fn();
+  const hasCookie = jest.fn();
   // 실제 S3에 서명하지 않는다.
   const createImageUploadUrl = jest.fn(
     (key: string) => `https://s3.test/${key}?signed`,
@@ -214,7 +214,7 @@ describe('보드 관리', () => {
         }
         if (token === RedisService) return redisService;
         if (token === WebSessionService) {
-          return { authenticateRequest, readCookie };
+          return { authenticateRequest, hasCookie };
         }
       })
       .compile();
@@ -226,7 +226,7 @@ describe('보드 관리', () => {
 
   beforeEach(() => {
     authenticateRequest.mockReset();
-    readCookie.mockReset();
+    hasCookie.mockReset();
     authenticateRequest.mockRejectedValue(new UnauthorizedException());
   });
 
