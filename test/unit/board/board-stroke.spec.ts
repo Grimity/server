@@ -38,7 +38,7 @@ describe('보드 획 동기화', () => {
     .digest('hex');
   const jwt = new JwtService({ secret: jwtSecret });
   const authenticateRequest = jest.fn();
-  const readCookie = jest.fn();
+  const hasCookie = jest.fn();
   let prisma: PrismaService;
 
   type Member = {
@@ -219,7 +219,7 @@ describe('보드 획 동기화', () => {
         }
         if (token === RedisService) return redisService;
         if (token === WebSessionService) {
-          return { authenticateRequest, readCookie };
+          return { authenticateRequest, hasCookie };
         }
       })
       .compile();
@@ -238,7 +238,7 @@ describe('보드 획 동기화', () => {
 
   beforeEach(() => {
     authenticateRequest.mockReset();
-    readCookie.mockReset();
+    hasCookie.mockReset();
     authenticateRequest.mockRejectedValue(new UnauthorizedException());
   });
 
@@ -770,7 +770,7 @@ describe('보드 획 동기화', () => {
 
   describe('입장 응답과 참여자 변화', () => {
     const joinAs = (boardId: string, userId: string, boardToken?: string) => {
-      readCookie.mockReturnValue('session');
+      hasCookie.mockReturnValue(true);
       authenticateRequest.mockResolvedValue({ userId });
       return request(apps[0].getHttpServer())
         .post(`/boards/${boardId}/join`)

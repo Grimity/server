@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { Request } from 'express';
+import { Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import type { RefreshTokenPayload } from 'src/module/auth/types/refresh-token';
 import { WebSessionService } from 'src/module/auth/web-session.service';
@@ -21,7 +21,10 @@ export class JwtRefreshGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
     if (request.headers.authorization === undefined) {
-      request.webSession = await this.webSessions.authenticateRequest(request);
+      request.webSession = await this.webSessions.authenticateSession(
+        request,
+        context.switchToHttp().getResponse<Response>(),
+      );
       request.user = { id: request.webSession.userId };
       return true;
     }

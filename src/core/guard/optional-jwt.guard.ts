@@ -28,9 +28,12 @@ export class OptionalJwtGuard implements CanActivate {
     }
     if (request.headers.authorization === undefined) {
       request.user = null;
-      if (!this.webSessions.readCookie(request)) return true;
+      if (!this.webSessions.hasCookie(request)) return true;
       try {
-        const session = await this.webSessions.authenticateRequest(request);
+        const session = await this.webSessions.authenticateRequest(
+          request,
+          response,
+        );
         request.user = { id: session.userId };
       } catch (error) {
         // Public endpoints already treat expired credentials as anonymous.
