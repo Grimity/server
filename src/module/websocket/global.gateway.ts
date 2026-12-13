@@ -17,9 +17,12 @@ import Redis from 'ioredis';
 import { ConfigService } from '@nestjs/config';
 import type { NewChatMessageEventResponse } from '../chat/dto';
 import { NotificationResponse } from '../notification/dto';
-import { OnModuleDestroy, Logger } from '@nestjs/common';
+import { OnModuleDestroy, Logger, HttpException } from '@nestjs/common';
+import { socketCorsOptions } from 'src/common/config/auth.config';
+import { WebSessionService } from '../auth/web-session.service';
 
-@WebSocketGateway({ cors: { origin: '*' } })
+// cors 값은 engine.io가 cors 모듈에 그대로 넘긴다(요청마다 옵션을 정하는 함수도 받는다).
+@WebSocketGateway({ cors: socketCorsOptions as never })
 export class GlobalGateway
   implements OnGatewayConnection, OnGatewayDisconnect, OnModuleDestroy
 {
@@ -34,6 +37,7 @@ export class GlobalGateway
     private readonly redisService: RedisService,
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
+    private readonly webSessions: WebSessionService,
   ) {
     this.pubRedis = redisService.pubClient;
   }
@@ -43,30 +47,46 @@ export class GlobalGateway
       // jwt
       const token = client.handshake.auth?.accessToken;
 
-      if (!token) {
-        this.logger.warn(`No token provided for client: ${client.id}`);
-        client.emit('error', {
-          statusCode: 401,
-          message: 'No token provided',
-        });
-        client.disconnect();
-        return;
-      }
-
-      try {
-        const payload = await this.jwtService.verifyAsync(token, {
-          ignoreExpiration: true,
-        });
-        client.data.user = payload as {
-          id: string;
+      if (token) {
+        try {
+          const payload = await this.jwtService.verifyAsync(token, {
+            ignoreExpiration: true,
+          });
+          client.data.user = payload as {
+            id: string;
+          };
+        } catch (e) {
+          client.emit('error', {
+            statusCode: 401,
+            message: 'Invalid token',
+          });
+          client.disconnect();
+          return;
+        }
+      } else {
+        // accessToken을 보내지 않은 웹은 로그인 쿠키로 인증한다(HTTP API와 같은 우선순위: 토큰이 있으면 토큰만 본다).
+        const reject = (statusCode: number, message: string) => {
+          client.emit('error', { statusCode, message });
+          client.disconnect();
         };
-      } catch (e) {
-        client.emit('error', {
-          statusCode: 401,
-          message: 'Invalid token',
-        });
-        client.disconnect();
-        return;
+        let session: { userId: string } | null;
+        try {
+          session = await this.webSessions.authenticateHandshake(
+            client.handshake.headers,
+            client.handshake.address,
+          );
+        } catch (e) {
+          // 쿠키 만료·위조·폐기(401), 허용하지 않은 Origin(403). DB 오류 등은 바깥 catch로 넘긴다.
+          if (!(e instanceof HttpException)) throw e;
+          reject(e.getStatus(), e.message);
+          return;
+        }
+        if (!session) {
+          this.logger.warn(`No token provided for client: ${client.id}`);
+          reject(401, 'No token provided');
+          return;
+        }
+        client.data.user = { id: session.userId };
       }
 
       const userId = client.data.user.id as string;

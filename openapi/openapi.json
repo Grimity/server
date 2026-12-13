@@ -8141,7 +8141,7 @@
       "cookie": {
         "type": "apiKey",
         "in": "cookie",
-        "name": "grimity_session"
+        "name": "grimity_refresh"
       }
     },
     "schemas": {

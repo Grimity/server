@@ -10,7 +10,10 @@ import {
   Query,
   Param,
   ParseUUIDPipe,
+  Req,
+  Res,
 } from '@nestjs/common';
+import { Request, Response } from 'express';
 import {
   ApiCookieAuth,
   ApiTags,
@@ -19,6 +22,7 @@ import {
   ApiResponse,
 } from '@nestjs/swagger';
 import { UserService } from './user.service';
+import { WebSessionService } from '../auth/web-session.service';
 import { CurrentUser } from 'src/core/decorator';
 import { JwtGuard } from 'src/core/guard';
 import { CursorRequest } from 'src/shared/request/cursor.request';
@@ -62,7 +66,10 @@ import {
 @UseGuards(JwtGuard)
 @Controller('me')
 export class MeController {
-  constructor(private readonly userService: UserService) {}
+  constructor(
+    private readonly userService: UserService,
+    private readonly webSessions: WebSessionService,
+  ) {}
 
   @ApiOperation({ summary: '내 정보 조회' })
   @ApiResponse({ status: 200, type: MyProfileResponse })
@@ -89,8 +96,20 @@ export class MeController {
   @ApiResponse({ status: 204 })
   @HttpCode(204)
   @Delete()
-  async deleteUser(@CurrentUser() userId: string) {
+  async deleteUser(
+    @CurrentUser() userId: string,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     await this.userService.deleteMe(userId);
+    // 세션 행은 사용자와 함께 지워지지만 access 쿠키는 만료까지 서명이 유효하다.
+    // 탈퇴한 브라우저에 로그인 쿠키가 남지 않게 지운다(다른 계정의 쿠키는 건드리지 않는다).
+    if (
+      this.webSessions.isBrowserRequest(request) &&
+      this.webSessions.ownsCookies(request, userId)
+    ) {
+      this.webSessions.clearCookies(response);
+    }
     return;
   }
 

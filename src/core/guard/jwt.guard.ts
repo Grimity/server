@@ -18,10 +18,14 @@ export class JwtGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<Request>();
-    preventAuthCaching(context.switchToHttp().getResponse<Response>());
+    const response = context.switchToHttp().getResponse<Response>();
+    preventAuthCaching(response);
     // Header presence, not validity, decides which authentication to use.
     if (request.headers.authorization === undefined) {
-      const session = await this.webSessions.authenticateRequest(request);
+      const session = await this.webSessions.authenticateRequest(
+        request,
+        response,
+      );
       request.user = { id: session.userId };
       return true;
     }

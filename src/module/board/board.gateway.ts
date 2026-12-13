@@ -26,6 +26,7 @@ import {
   type BoardRemoteSocket,
   type BoardSocketData,
 } from './board-realtime.service';
+import { socketCorsOptions } from 'src/common/config/auth.config';
 import { BoardStrokeService } from './board-stroke.service';
 import {
   assertUuid,
@@ -61,7 +62,8 @@ const isEarlier = (a: BoardRemoteSocket, b: BoardRemoteSocket) =>
 /** 동시에 들어온 소켓이 모두 방에 들어올 때까지 기다리는 시간 */
 const SEAT_CHECK_DELAY_MS = 300;
 
-@WebSocketGateway({ namespace: '/boards', cors: { origin: '*' } })
+// 전역 게이트웨이와 같은 socket.io 서버를 쓴다. 먼저 만들어지는 쪽의 옵션이 적용되므로 CORS를 같게 둔다.
+@WebSocketGateway({ namespace: '/boards', cors: socketCorsOptions as never })
 export class BoardGateway
   implements
     OnGatewayInit,
