@@ -69,6 +69,11 @@ export class MyProfileResponse extends UserBaseResponse {
 
   @ApiProperty()
   isVerified: boolean;
+
+  @ApiProperty({
+    description: '본인인증한 생년월일 기준 성인(연 19세 이상) 여부',
+  })
+  isAdult: boolean;
 }
 
 export class FollowUserResponse extends UserBaseResponse {
@@ -215,6 +220,11 @@ export class MyIdentityVerificationResponse {
   @ApiProperty()
   isVerified: boolean;
 
+  @ApiProperty({
+    description: '본인인증한 생년월일 기준 성인(연 19세 이상) 여부',
+  })
+  isAdult: boolean;
+
   @ApiProperty({ nullable: true, type: 'string' })
   name: string | null;
 
@@ -225,4 +235,20 @@ export class MyIdentityVerificationResponse {
     description: 'YYYY-MM-DD 형식, 미인증 시 null',
   })
   birthDate: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: 'string',
+    example: '010-12**-56**',
+    description: '일부를 가린 휴대폰 번호, 미인증 시 null',
+  })
+  phoneNumber: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: 'string',
+    format: 'date-time',
+    description: '마지막 인증 시각, 미인증 시 null',
+  })
+  verifiedAt: Date | null;
 }

@@ -37,6 +37,7 @@ import {
   FeedMetaResponse,
   FeedRankingsResponse,
 } from './dto/feed.response';
+import { FeedAdultOnly403Response } from './dto/feed.error';
 import { FeedLikedUserResponse } from '../user/dto/user.response';
 
 import { JwtGuard, OptionalJwtGuard } from 'src/core/guard';
@@ -52,6 +53,11 @@ export class FeedController {
   @ApiBearerAuth()
   @ApiOperation({ summary: '피드 생성' })
   @ApiResponse({ status: 201, type: IdResponse })
+  @ApiResponse({
+    status: 403,
+    type: FeedAdultOnly403Response,
+    description: '성인 인증 필요',
+  })
   @ApiCookieAuth()
   @UseGuards(JwtGuard)
   @Post()
@@ -185,6 +191,11 @@ export class FeedController {
   @ApiBearerAuth()
   @ApiOperation({ summary: '피드 수정' })
   @ApiResponse({ status: 204, description: '피드 수정 성공' })
+  @ApiResponse({
+    status: 403,
+    type: FeedAdultOnly403Response,
+    description: '성인 인증 필요',
+  })
   @ApiResponse({ status: 404, description: '피드가 없음' })
   @ApiCookieAuth()
   @UseGuards(JwtGuard)
@@ -226,14 +237,20 @@ export class FeedController {
   @UseGuards(JwtGuard)
   @Get(':id/like')
   async getLikeUsers(
+    @CurrentUser() userId: string,
     @Param('id', new ParseUUIDPipe()) feedId: string,
   ): Promise<FeedLikedUserResponse[]> {
-    return await this.feedService.getLikes(feedId);
+    return await this.feedService.getLikes(userId, feedId);
   }
 
   @ApiBearerAuth()
   @ApiOperation({ summary: 'like' })
   @ApiResponse({ status: 204, description: '좋아요 성공' })
+  @ApiResponse({
+    status: 403,
+    type: FeedAdultOnly403Response,
+    description: '성인 인증 필요',
+  })
   @ApiResponse({ status: 404, description: '피드가 없음' })
   @ApiCookieAuth()
   @UseGuards(JwtGuard)
@@ -265,6 +282,11 @@ export class FeedController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'save' })
   @ApiResponse({ status: 204, description: '저장 성공' })
+  @ApiResponse({
+    status: 403,
+    type: FeedAdultOnly403Response,
+    description: '성인 인증 필요',
+  })
   @ApiResponse({ status: 404, description: '피드가 없음' })
   @ApiCookieAuth()
   @UseGuards(JwtGuard)

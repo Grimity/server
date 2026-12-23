@@ -13,6 +13,8 @@ import {
   ValidationOptions,
   IsDateString,
   IsString,
+  IsBoolean,
+  ValidateIf,
 } from 'class-validator';
 import {
   TrimString,
@@ -69,6 +71,25 @@ export class CreateFeedRequest {
   @IsOptional()
   @IsUUID()
   albumId?: string | null;
+
+  @ApiProperty({
+    required: false,
+    description: '공개 여부. 생략하면 생성 시 공개, 수정 시 기존 값 유지',
+  })
+  @Transform(({ obj, key }) => obj[key])
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  isPublic?: boolean;
+
+  @ApiProperty({
+    required: false,
+    description:
+      '19금 여부. 성인 인증한 유저만 true 가능. 생략하면 생성 시 false, 수정 시 기존 값 유지',
+  })
+  @Transform(({ obj, key }) => obj[key])
+  @ValidateIf((_, value) => value !== undefined)
+  @IsBoolean()
+  isAdult?: boolean;
 }
 
 export class UpdateFeedRequest extends CreateFeedRequest {}

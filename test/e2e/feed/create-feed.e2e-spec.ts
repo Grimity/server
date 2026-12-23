@@ -229,6 +229,8 @@ describe('POST /feeds - 피드 생성', () => {
       likeCount: 0,
       viewCount: 0,
       albumId: null,
+      isPublic: true,
+      isAdult: false,
     });
   });
 
@@ -280,6 +282,8 @@ describe('POST /feeds - 피드 생성', () => {
       likeCount: 0,
       viewCount: 0,
       albumId: album.id,
+      isPublic: true,
+      isAdult: false,
     });
   });
 });

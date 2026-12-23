@@ -4,6 +4,7 @@ import { FeedCommentWriter } from './repository/feed-comment.writer';
 import { getImageUrl } from 'src/shared/util/get-image-url';
 import { TypedEventEmitter } from 'src/infrastructure/event/typed-event-emitter';
 import { Transactional } from '@nestjs-cls/transactional';
+import { FeedAccessService } from '../feed/feed-access.service';
 
 @Injectable()
 export class FeedCommentService {
@@ -11,21 +12,16 @@ export class FeedCommentService {
     private readonly feedCommentReader: FeedCommentReader,
     private readonly feedCommentWriter: FeedCommentWriter,
     private readonly eventEmitter: TypedEventEmitter,
+    private readonly feedAccessService: FeedAccessService,
   ) {}
 
   async create(userId: string, input: CreateFeedCommentInput) {
-    const promiseMethods = [this.feedCommentReader.existsFeed(input.feedId)];
+    await this.feedAccessService.assertAccessible(userId, input.feedId);
 
-    if (input.parentCommentId) {
-      promiseMethods.push(
-        this.feedCommentReader.existsComment(input.parentCommentId),
-      );
-    }
-
-    const [feedExists, commentExists] = await Promise.all(promiseMethods);
-
-    if (!feedExists) throw new HttpException('FEED', 404);
-    if (input.parentCommentId && !commentExists) {
+    if (
+      input.parentCommentId &&
+      !(await this.feedCommentReader.existsComment(input.parentCommentId))
+    ) {
       throw new HttpException('COMMENT', 404);
     }
 
@@ -53,6 +49,9 @@ export class FeedCommentService {
   }
 
   async getComments(userId: string | null, feedId: string) {
+    const access = await this.feedAccessService.getAccess(userId, feedId);
+    if (access !== 'ALLOWED') return [];
+
     const comments = await this.feedCommentReader.findManyByFeedId(
       userId,
       feedId,

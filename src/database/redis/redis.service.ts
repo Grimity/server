@@ -80,6 +80,11 @@ export class RedisService implements OnModuleDestroy {
     return JSON.parse(result) as any[];
   }
 
+  async delete(key: string) {
+    await this.redis.del(key);
+    return;
+  }
+
   async flushall() {
     await this.redis.flushall();
   }

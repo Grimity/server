@@ -4,7 +4,7 @@ import { createTestUser, CreateTestUserInput } from './create-test-user';
 
 export async function createVerifiedTestUser(
   app: INestApplication,
-  input: CreateTestUserInput = {},
+  input: CreateTestUserInput & { birthDate?: Date } = {},
 ) {
   const { user, accessToken } = await createTestUser(app, input);
   const prisma = app.get(PrismaService);
@@ -16,7 +16,7 @@ export async function createVerifiedTestUser(
       ci: `ci-${user.id}`,
       name: input.name ?? 'test',
       phoneNumber: '01012345678',
-      birthDate: new Date('2000-01-14'),
+      birthDate: input.birthDate ?? new Date('2000-01-14'),
       gender: 'MALE',
       isForeigner: false,
       pgProvider: 'INICIS_UNIFIED',

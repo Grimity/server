@@ -15,6 +15,15 @@ export class FeedBaseResponse {
 
   @ApiProperty()
   viewCount: number;
+
+  @ApiProperty({ description: '19금 여부' })
+  isAdult: boolean;
+
+  @ApiProperty({
+    description:
+      '성인 인증이 필요해 가려진 상태. true면 이미지는 대체 이미지, 본문·태그는 빈 값',
+  })
+  isRestricted: boolean;
 }
 
 export class FeedResponse extends FeedBaseResponse {
