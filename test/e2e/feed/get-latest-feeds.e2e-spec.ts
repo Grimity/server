@@ -95,6 +95,8 @@ describe('GET /feeds/latest - 최신 피드 조회', () => {
       likeCount: 1,
       thumbnail: getImageUrl('test'),
       isLike: true,
+      isAdult: false,
+      isRestricted: false,
       author: {
         id: user.id,
         name: 'test',

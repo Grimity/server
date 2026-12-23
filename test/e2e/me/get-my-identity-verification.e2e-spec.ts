@@ -52,8 +52,11 @@ describe('GET /me/identity-verification - 내 본인인증 상태 조회', () =>
     expect(status).toBe(200);
     expect(body).toEqual({
       isVerified: false,
+      isAdult: false,
       name: null,
       birthDate: null,
+      phoneNumber: null,
+      verifiedAt: null,
     });
   });
 
@@ -86,8 +89,11 @@ describe('GET /me/identity-verification - 내 본인인증 상태 조회', () =>
     expect(status).toBe(200);
     expect(body).toEqual({
       isVerified: true,
+      isAdult: true,
       name: '임종훈',
       birthDate: '2000-01-14',
+      phoneNumber: '010-12**-56**',
+      verifiedAt: expect.any(String),
     });
   });
 
@@ -126,8 +132,11 @@ describe('GET /me/identity-verification - 내 본인인증 상태 조회', () =>
     expect(status).toBe(200);
     expect(body).toEqual({
       isVerified: false,
+      isAdult: false,
       name: null,
       birthDate: null,
+      phoneNumber: null,
+      verifiedAt: null,
     });
   });
 });

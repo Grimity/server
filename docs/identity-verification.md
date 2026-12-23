@@ -91,27 +91,31 @@
   isVerified: boolean;
   name: string | null;       // 인증된 실명, 미인증 시 null
   birthDate: string | null;  // "YYYY-MM-DD", 미인증 시 null
+  isAdult: boolean;          // 연 19세 이상 여부, 미인증 시 false
+  phoneNumber: string | null; // 일부를 가린 번호 "010-12**-56**", 미인증 시 null
+  verifiedAt: string | null; // 마지막 인증 시각(ISO 8601), 미인증 시 null
 }
 ```
 
-미인증 사용자는 `{ isVerified: false, name: null, birthDate: null }`.
+미인증 사용자는 `isVerified`·`isAdult`가 `false`, 나머지는 `null`.
 
-전화번호 / 성별 / ci 등은 응답에 포함하지 않는다. PII 노출 최소화.
+전화번호는 가린 값만 내려가고, 성별 / ci 등은 응답에 포함하지 않는다. PII 노출 최소화.
 
 ---
 
 ### `GET /me` — 내 정보 조회 (관련 필드만 발췌)
 
-기존 응답에 `isVerified` 필드가 추가된다.
+기존 응답에 `isVerified`, `isAdult` 필드가 추가된다.
 
 ```ts
 {
   // ... 기존 필드 ...
   isVerified: boolean;  // 본인인증 완료 여부
+  isAdult: boolean;     // 연 19세 이상으로 인증했는지
 }
 ```
 
-`isVerified` 는 `IdentityVerification` 테이블의 레코드 존재 여부로 계산되며, 별도 컬럼이 아니다 (Kysely EXISTS 서브쿼리).
+`isVerified` 는 `IdentityVerification` 레코드 존재 여부로, `isAdult` 는 그 레코드의 `birthDate` 로 요청마다 계산한다. 별도 컬럼이 아니다.
 
 ---
 
@@ -227,3 +231,24 @@ export class CustomException<T extends string = string> extends HttpException {
 ```
 
 KG이니시스 통합인증 기준 가용 인증 수단: 네이버 / PASS / TOSS / 금융인증서 / 카카오 / 신한 / KB모바일 / 삼성패스. 이 중 **카카오만 ci 미제공**이므로 본 서비스에서 카카오 인증은 사실상 사용 불가.
+
+---
+
+## 8. 성인 인증과 피드 공개 범위
+
+`Feed` 에 `isAdult`(19금)와 `isPublic`(공개) 컬럼이 있다. 조회 규칙은 `src/module/feed/feed-access.service.ts` 와 `feed.reader.ts` 에 있다.
+
+**성인 기준**: 한국 시간 기준 `현재 연도 - 출생 연도 >= 19` (청소년보호법의 연 나이). `src/shared/util/is-adult.ts`
+
+| 상황 | 19금 (`isAdult`) | 비공개 (`isPublic = false`) |
+| --- | --- | --- |
+| 작성자 본인 | 원본 | 상세와 내 프로필 목록에서만 보임 |
+| 성인 인증한 유저 | 원본 | 없는 피드로 응답 |
+| 비로그인·미인증·미성년 | `isRestricted: true`, 이미지는 대체 이미지, 본문·태그·댓글은 빈 값. 제목은 보임 | 없는 피드로 응답 |
+| 댓글·좋아요·저장 | 미인증이면 403 `ADULT_VERIFICATION_REQUIRED` | 404 |
+| 메타데이터(`/feeds/:id/meta`) | 누구에게나 가려서 응답 | 제목까지 가려서 `isPublic: false` 로 응답 |
+| 인기 태그·추천 작가 썸네일 | 제외 | 제외 |
+
+- `isAdult: true` 로 등록·수정하려면 성인 인증이 필요하다(403 `ADULT_VERIFICATION_REQUIRED`).
+- 등록·수정 요청에서 두 필드를 생략할 수 있다. 수정 시 생략하면 기존 값을 유지하므로, 필드를 모르는 구버전 앱이 저장해도 값이 풀리지 않는다.
+- 대체 이미지는 웹이 제공하는 `${SERVICE_URL}/image/adult-only.png` 이다.

@@ -19,6 +19,8 @@ export class FeedWriter {
         cards: createFeedInput.cards,
         thumbnail: createFeedInput.thumbnail,
         albumId: createFeedInput.albumId,
+        isPublic: createFeedInput.isPublic,
+        isAdult: createFeedInput.isAdult,
         tags: {
           createMany: {
             data: createFeedInput.tags.map((tag) => {
@@ -176,6 +178,8 @@ export class FeedWriter {
         cards: input.cards,
         thumbnail: input.thumbnail,
         albumId: input.albumId,
+        isPublic: input.isPublic,
+        isAdult: input.isAdult,
       },
       select: { id: true },
     });
@@ -260,6 +264,8 @@ interface CreateFeedInput {
   tags: string[];
   thumbnail: string;
   albumId: string | null;
+  isPublic?: boolean;
+  isAdult?: boolean;
 }
 
 interface UpdateFeedInput extends Omit<CreateFeedInput, 'tags'> {

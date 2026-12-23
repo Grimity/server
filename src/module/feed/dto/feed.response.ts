@@ -66,6 +66,9 @@ export class FollowingFeedsResponse extends CursorResponse {
 }
 
 export class FeedDetailResponse extends FeedResponse {
+  @ApiProperty({ description: '공개 여부. 비공개는 작성자 본인에게만 조회됨' })
+  isPublic: boolean;
+
   @ApiProperty()
   isLike: boolean;
 
@@ -83,6 +86,11 @@ export class FeedDetailResponse extends FeedResponse {
 }
 
 export class FeedMetaResponse extends FeedBaseResponse {
+  @ApiProperty({
+    description: '공개 여부. false면 제목 등 내용은 가려서 내려감',
+  })
+  isPublic: boolean;
+
   @ApiProperty()
   content: string;
 
@@ -113,6 +121,9 @@ export class MyLikeFeedsResponse extends CursorResponse {
 }
 
 export class UserFeedResponse extends FeedBaseResponse {
+  @ApiProperty({ description: '공개 여부. 비공개는 작성자 본인에게만 조회됨' })
+  isPublic: boolean;
+
   @ApiProperty({ type: 'string', isArray: true, example: ['feed/UUID.webp'] })
   cards: string[];
 

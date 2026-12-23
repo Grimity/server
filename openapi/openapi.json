@@ -2578,6 +2578,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "성인 인증 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedAdultOnly403Response"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -3063,6 +3073,16 @@
               }
             }
           },
+          "403": {
+            "description": "성인 인증 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedAdultOnly403Response"
+                }
+              }
+            }
+          },
           "404": {
             "description": "피드가 없음",
             "content": {
@@ -3307,6 +3327,16 @@
               }
             }
           },
+          "403": {
+            "description": "성인 인증 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedAdultOnly403Response"
+                }
+              }
+            }
+          },
           "404": {
             "description": "피드가 없음",
             "content": {
@@ -3415,6 +3445,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "성인 인증 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedAdultOnly403Response"
                 }
               }
             }
@@ -4699,6 +4739,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "성인 인증 필요",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedAdultOnly403Response"
                 }
               }
             }
@@ -8604,6 +8654,18 @@
           "viewCount": {
             "type": "number"
           },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부"
+          },
+          "isRestricted": {
+            "type": "boolean",
+            "description": "성인 인증이 필요해 가려진 상태. true면 이미지는 대체 이미지, 본문·태그는 빈 값"
+          },
+          "isPublic": {
+            "type": "boolean",
+            "description": "공개 여부. 비공개는 작성자 본인에게만 조회됨"
+          },
           "cards": {
             "example": [
               "feed/UUID.webp"
@@ -8630,6 +8692,9 @@
           "thumbnail",
           "likeCount",
           "viewCount",
+          "isAdult",
+          "isRestricted",
+          "isPublic",
           "cards",
           "createdAt",
           "commentCount",
@@ -8816,6 +8881,10 @@
           },
           "isVerified": {
             "type": "boolean"
+          },
+          "isAdult": {
+            "type": "boolean",
+            "description": "본인인증한 생년월일 기준 성인(연 19세 이상) 여부"
           }
         },
         "required": [
@@ -8833,7 +8902,8 @@
           "hasUnreadChatMessage",
           "followerCount",
           "followingCount",
-          "isVerified"
+          "isVerified",
+          "isAdult"
         ]
       },
       "UpdateLinkRequest": {
@@ -9162,6 +9232,14 @@
           "viewCount": {
             "type": "number"
           },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부"
+          },
+          "isRestricted": {
+            "type": "boolean",
+            "description": "성인 인증이 필요해 가려진 상태. true면 이미지는 대체 이미지, 본문·태그는 빈 값"
+          },
           "cards": {
             "example": [
               "feed/UUID.webp"
@@ -9189,6 +9267,8 @@
           "thumbnail",
           "likeCount",
           "viewCount",
+          "isAdult",
+          "isRestricted",
           "cards",
           "commentCount",
           "createdAt",
@@ -9380,6 +9460,10 @@
           "isVerified": {
             "type": "boolean"
           },
+          "isAdult": {
+            "type": "boolean",
+            "description": "본인인증한 생년월일 기준 성인(연 19세 이상) 여부"
+          },
           "name": {
             "type": "string",
             "nullable": true
@@ -9389,12 +9473,27 @@
             "nullable": true,
             "example": "2000-01-14",
             "description": "YYYY-MM-DD 형식, 미인증 시 null"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "nullable": true,
+            "example": "010-12**-56**",
+            "description": "일부를 가린 휴대폰 번호, 미인증 시 null"
+          },
+          "verifiedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "마지막 인증 시각, 미인증 시 null"
           }
         },
         "required": [
           "isVerified",
+          "isAdult",
           "name",
-          "birthDate"
+          "birthDate",
+          "phoneNumber",
+          "verifiedAt"
         ]
       },
       "UpsertCommissionNoticeRequest": {
@@ -9460,6 +9559,14 @@
           "albumId": {
             "type": "string",
             "nullable": true
+          },
+          "isPublic": {
+            "type": "boolean",
+            "description": "공개 여부. 생략하면 생성 시 공개, 수정 시 기존 값 유지"
+          },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부. 성인 인증한 유저만 true 가능. 생략하면 생성 시 false, 수정 시 기존 값 유지"
           }
         },
         "required": [
@@ -9479,6 +9586,27 @@
         },
         "required": [
           "id"
+        ]
+      },
+      "FeedAdultOnly403Response": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "number",
+            "enum": [
+              403
+            ]
+          },
+          "errorCode": {
+            "type": "string",
+            "enum": [
+              "ADULT_VERIFICATION_REQUIRED"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "errorCode"
         ]
       },
       "DeleteFeedsRequest": {
@@ -9522,6 +9650,14 @@
           "viewCount": {
             "type": "number"
           },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부"
+          },
+          "isRestricted": {
+            "type": "boolean",
+            "description": "성인 인증이 필요해 가려진 상태. true면 이미지는 대체 이미지, 본문·태그는 빈 값"
+          },
           "cards": {
             "example": [
               "feed/UUID.webp"
@@ -9560,6 +9696,8 @@
           "thumbnail",
           "likeCount",
           "viewCount",
+          "isAdult",
+          "isRestricted",
           "cards",
           "createdAt",
           "content",
@@ -9607,6 +9745,14 @@
           "viewCount": {
             "type": "number"
           },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부"
+          },
+          "isRestricted": {
+            "type": "boolean",
+            "description": "성인 인증이 필요해 가려진 상태. true면 이미지는 대체 이미지, 본문·태그는 빈 값"
+          },
           "isLike": {
             "type": "boolean"
           },
@@ -9620,6 +9766,8 @@
           "thumbnail",
           "likeCount",
           "viewCount",
+          "isAdult",
+          "isRestricted",
           "isLike",
           "author"
         ]
@@ -9657,6 +9805,14 @@
           "viewCount": {
             "type": "number"
           },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부"
+          },
+          "isRestricted": {
+            "type": "boolean",
+            "description": "성인 인증이 필요해 가려진 상태. true면 이미지는 대체 이미지, 본문·태그는 빈 값"
+          },
           "author": {
             "$ref": "#/components/schemas/UserBaseResponse"
           },
@@ -9674,6 +9830,8 @@
           "thumbnail",
           "likeCount",
           "viewCount",
+          "isAdult",
+          "isRestricted",
           "author",
           "createdAt",
           "isLike"
@@ -9745,6 +9903,14 @@
           "viewCount": {
             "type": "number"
           },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부"
+          },
+          "isRestricted": {
+            "type": "boolean",
+            "description": "성인 인증이 필요해 가려진 상태. true면 이미지는 대체 이미지, 본문·태그는 빈 값"
+          },
           "cards": {
             "example": [
               "feed/UUID.webp"
@@ -9794,6 +9960,8 @@
           "thumbnail",
           "likeCount",
           "viewCount",
+          "isAdult",
+          "isRestricted",
           "cards",
           "createdAt",
           "content",
@@ -9874,6 +10042,14 @@
           "viewCount": {
             "type": "number"
           },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부"
+          },
+          "isRestricted": {
+            "type": "boolean",
+            "description": "성인 인증이 필요해 가려진 상태. true면 이미지는 대체 이미지, 본문·태그는 빈 값"
+          },
           "cards": {
             "example": [
               "feed/UUID.webp"
@@ -9895,6 +10071,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "isPublic": {
+            "type": "boolean",
+            "description": "공개 여부. 비공개는 작성자 본인에게만 조회됨"
           },
           "isLike": {
             "type": "boolean"
@@ -9923,10 +10103,13 @@
           "thumbnail",
           "likeCount",
           "viewCount",
+          "isAdult",
+          "isRestricted",
           "cards",
           "createdAt",
           "content",
           "tags",
+          "isPublic",
           "isLike",
           "isSave",
           "commentCount",
@@ -9953,6 +10136,18 @@
           "viewCount": {
             "type": "number"
           },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부"
+          },
+          "isRestricted": {
+            "type": "boolean",
+            "description": "성인 인증이 필요해 가려진 상태. true면 이미지는 대체 이미지, 본문·태그는 빈 값"
+          },
+          "isPublic": {
+            "type": "boolean",
+            "description": "공개 여부. false면 제목 등 내용은 가려서 내려감"
+          },
           "content": {
             "type": "string"
           },
@@ -9973,6 +10168,9 @@
           "thumbnail",
           "likeCount",
           "viewCount",
+          "isAdult",
+          "isRestricted",
+          "isPublic",
           "content",
           "createdAt",
           "tags"
@@ -10022,6 +10220,14 @@
           "albumId": {
             "type": "string",
             "nullable": true
+          },
+          "isPublic": {
+            "type": "boolean",
+            "description": "공개 여부. 생략하면 생성 시 공개, 수정 시 기존 값 유지"
+          },
+          "isAdult": {
+            "type": "boolean",
+            "description": "19금 여부. 성인 인증한 유저만 true 가능. 생략하면 생성 시 false, 수정 시 기존 값 유지"
           }
         },
         "required": [

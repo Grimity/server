@@ -27,6 +27,7 @@ import {
   GetFeedCommentRequest,
 } from './dto/feed-comment.request';
 import { ParentFeedCommentResponse } from './dto/feed-comment.response';
+import { FeedAdultOnly403Response } from '../feed/dto/feed.error';
 
 @ApiTags('feed-comments')
 @ApiResponse({ status: 400, description: '유효성 검사 실패' })
@@ -38,6 +39,11 @@ export class FeedCommentController {
   @ApiBearerAuth()
   @ApiOperation({ summary: '피드 댓글 생성' })
   @ApiResponse({ status: 201 })
+  @ApiResponse({
+    status: 403,
+    type: FeedAdultOnly403Response,
+    description: '성인 인증 필요',
+  })
   @ApiResponse({
     status: 404,
     description: '피드가 없거나..상위댓글이 없거나..',
