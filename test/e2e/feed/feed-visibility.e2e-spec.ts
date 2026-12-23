@@ -406,6 +406,26 @@ describe('피드 공개 범위', () => {
         .expect(403);
     });
 
+    it.each([
+      { isPublic: 'false' },
+      { isPublic: null },
+      { isAdult: 'false' },
+      { isAdult: null },
+    ])('boolean이 아닌 값 %j 은 거부하고 기존 값을 유지한다', async (extra) => {
+      const feed = await createFeed({ isPublic: false });
+
+      await create(author.accessToken, extra).expect(400);
+      await request(app.getHttpServer())
+        .put(`/feeds/${feed.id}`)
+        .set('Authorization', `Bearer ${author.accessToken}`)
+        .send({ ...payload, ...extra })
+        .expect(400);
+
+      expect(
+        await prisma.feed.findUniqueOrThrow({ where: { id: feed.id } }),
+      ).toMatchObject({ isPublic: false, isAdult: false });
+    });
+
     it('값을 보내지 않으면 생성은 공개·전체이용가, 수정은 기존 값을 유지한다', async () => {
       const { body } = await create(adult.accessToken, {}).expect(201);
       const find = () =>
