@@ -251,4 +251,4 @@ KG이니시스 통합인증 기준 가용 인증 수단: 네이버 / PASS / TOSS
 
 - `isAdult: true` 로 등록·수정하려면 성인 인증이 필요하다(403 `ADULT_VERIFICATION_REQUIRED`).
 - 등록·수정 요청에서 두 필드를 생략할 수 있다. 수정 시 생략하면 기존 값을 유지하므로, 필드를 모르는 구버전 앱이 저장해도 값이 풀리지 않는다.
-- 대체 이미지는 웹이 제공하는 `${SERVICE_URL}/image/adult-only.png` 이다.
+- 대체 이미지는 이미지 서버의 `${IMAGE_URL}/v2/static/adult-only_1200x1200.png` 이다. 앱이 파일명의 크기로 그림 높이를 계산하므로 이름에 `너비x높이` 가 있어야 한다.
