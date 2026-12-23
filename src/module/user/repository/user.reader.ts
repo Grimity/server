@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { kyselyUuid } from 'src/shared/util/convert-uuid';
+import { isAdultByBirthDate } from 'src/shared/util/is-adult';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { TransactionalAdapterPrisma } from '@nestjs-cls/transactional-adapter-prisma';
 
@@ -95,12 +96,10 @@ export class UserReader {
       )
       .select((eb) =>
         eb
-          .fn<boolean>('EXISTS', [
-            eb
-              .selectFrom('IdentityVerification')
-              .where('IdentityVerification.userId', '=', kyselyUuid(userId)),
-          ])
-          .as('isVerified'),
+          .selectFrom('IdentityVerification')
+          .where('IdentityVerification.userId', '=', kyselyUuid(userId))
+          .select('birthDate')
+          .as('birthDate'),
       )
       .execute();
 
@@ -123,7 +122,8 @@ export class UserReader {
       followerCount: user.followerCount,
       followingCount:
         user.followingCount !== null ? Number(user.followingCount) : 0,
-      isVerified: user.isVerified,
+      isVerified: user.birthDate !== null,
+      isAdult: user.birthDate !== null && isAdultByBirthDate(user.birthDate),
     };
   }
 
@@ -145,6 +145,9 @@ export class UserReader {
         eb
           .selectFrom('Feed')
           .whereRef('Feed.authorId', '=', 'User.id')
+          .$if(userId !== targetUserId, (eb) =>
+            eb.where('Feed.isPublic', '=', true),
+          )
           .select((eb) => eb.fn.count<bigint>('Feed.id').as('feedCount'))
           .as('feedCount'),
       )
@@ -340,6 +343,8 @@ export class UserReader {
               .selectFrom('Feed')
               .select('thumbnail')
               .whereRef('Feed.authorId', '=', 'User.id')
+              .where('Feed.isPublic', '=', true)
+              .where('Feed.isAdult', '=', false)
               .orderBy('Feed.likeCount', 'desc')
               .limit(3)
               .as('Feed'),
@@ -503,6 +508,12 @@ export class UserReader {
         userId: true,
       },
     });
+  }
+
+  async isAdult(userId: string | null) {
+    if (userId === null) return false;
+    const verification = await this.findIdentityVerificationByUserId(userId);
+    return verification !== null && isAdultByBirthDate(verification.birthDate);
   }
 
   async findIdentityVerificationByUserId(userId: string) {

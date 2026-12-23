@@ -102,6 +102,9 @@ describe('GET /feeds/:feedId - 피드 상세', () => {
       },
       isLike: false,
       isSave: false,
+      isPublic: true,
+      isAdult: false,
+      isRestricted: false,
       album: null,
     });
   });
@@ -180,6 +183,9 @@ describe('GET /feeds/:feedId - 피드 상세', () => {
       },
       isLike: true,
       isSave: false,
+      isPublic: true,
+      isAdult: false,
+      isRestricted: false,
       album: {
         id: album.id,
         name: album.name,

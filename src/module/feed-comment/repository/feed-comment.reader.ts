@@ -9,15 +9,6 @@ export class FeedCommentReader {
     private readonly txHost: TransactionHost<TransactionalAdapterPrisma>,
   ) {}
 
-  async existsFeed(feedId: string) {
-    const result = await this.txHost.tx.feed.findUnique({
-      where: { id: feedId },
-      select: { id: true },
-    });
-
-    return result !== null;
-  }
-
   async existsComment(commentId: string) {
     const result = await this.txHost.tx.feedComment.findUnique({
       where: { id: commentId },

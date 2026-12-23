@@ -7,6 +7,9 @@ import { convertPostType } from 'src/shared/util/convert-post-type';
 import { RedisService } from 'src/database/redis/redis.service';
 import { getImageUrl } from 'src/shared/util/get-image-url';
 import { removeHtml } from 'src/shared/util/remove-html';
+import { maskPhoneNumber } from 'src/shared/util/mask-phone-number';
+import { isAdultByBirthDate } from 'src/shared/util/is-adult';
+import { FeedAccessService } from '../feed/feed-access.service';
 import { AlbumReader } from '../album/repository/album.reader';
 import { TypedEventEmitter } from 'src/infrastructure/event/typed-event-emitter';
 import { Transactional } from '@nestjs-cls/transactional';
@@ -33,6 +36,7 @@ export class UserService {
     private portoneService: PortOneService,
     private commissionNoticeReader: CommissionNoticeReader,
     private commissionNoticeWriter: CommissionNoticeWriter,
+    private feedAccessService: FeedAccessService,
   ) {}
 
   async updateProfileImage(userId: string, imageName: string | null) {
@@ -104,6 +108,7 @@ export class UserService {
       followerCount: user.followerCount,
       followingCount: user.followingCount,
       isVerified: user.isVerified,
+      isAdult: user.isAdult,
     };
   }
 
@@ -167,7 +172,9 @@ export class UserService {
   async getUserProfileById(userId: string | null, targetUserId: string) {
     const [targetUser, albums] = await Promise.all([
       this.userReader.getUserProfile(userId, targetUserId),
-      this.albumReader.findManyWithCountByUserId(targetUserId),
+      this.albumReader.findManyWithCountByUserId(targetUserId, {
+        includePrivate: userId === targetUserId,
+      }),
     ]);
 
     if (targetUser === null) throw new HttpException('USER', 404);
@@ -263,10 +270,14 @@ export class UserService {
 
     return {
       nextCursor: result.nextCursor,
-      feeds: result.feeds.map((feed) => ({
-        ...feed,
-        thumbnail: getImageUrl(feed.thumbnail),
-      })),
+      feeds: await this.feedAccessService.restrictAdultFeeds(
+        input.userId,
+        result.feeds.map((feed) => ({
+          ...feed,
+          thumbnail: getImageUrl(feed.thumbnail),
+        })),
+        () => input.targetId,
+      ),
     };
   }
 
@@ -287,14 +298,18 @@ export class UserService {
 
     return {
       nextCursor: result.nextCursor,
-      feeds: result.feeds.map((feed) => ({
-        ...feed,
-        thumbnail: getImageUrl(feed.thumbnail),
-        author: {
-          ...feed.author,
-          image: getImageUrl(feed.author.image),
-        },
-      })),
+      feeds: await this.feedAccessService.restrictAdultFeeds(
+        userId,
+        result.feeds.map((feed) => ({
+          ...feed,
+          thumbnail: getImageUrl(feed.thumbnail),
+          author: {
+            ...feed.author,
+            image: getImageUrl(feed.author.image),
+          },
+        })),
+        (feed) => feed.author.id,
+      ),
     };
   }
 
@@ -315,14 +330,18 @@ export class UserService {
 
     return {
       nextCursor: result.nextCursor,
-      feeds: result.feeds.map((feed) => ({
-        ...feed,
-        thumbnail: getImageUrl(feed.thumbnail),
-        author: {
-          ...feed.author,
-          image: getImageUrl(feed.author.image),
-        },
-      })),
+      feeds: await this.feedAccessService.restrictAdultFeeds(
+        userId,
+        result.feeds.map((feed) => ({
+          ...feed,
+          thumbnail: getImageUrl(feed.thumbnail),
+          author: {
+            ...feed.author,
+            image: getImageUrl(feed.author.image),
+          },
+        })),
+        (feed) => feed.author.id,
+      ),
     };
   }
 
@@ -594,12 +613,22 @@ export class UserService {
     const record =
       await this.userReader.findIdentityVerificationByUserId(userId);
     if (record === null) {
-      return { isVerified: false, name: null, birthDate: null };
+      return {
+        isVerified: false,
+        isAdult: false,
+        name: null,
+        birthDate: null,
+        phoneNumber: null,
+        verifiedAt: null,
+      };
     }
     return {
       isVerified: true,
+      isAdult: isAdultByBirthDate(record.birthDate),
       name: record.name,
       birthDate: record.birthDate.toISOString().slice(0, 10),
+      phoneNumber: maskPhoneNumber(record.phoneNumber),
+      verifiedAt: record.updatedAt,
     };
   }
 

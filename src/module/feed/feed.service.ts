@@ -6,6 +6,7 @@ import { getImageUrl } from 'src/shared/util/get-image-url';
 import { TypedEventEmitter } from 'src/infrastructure/event/typed-event-emitter';
 import { Transactional } from '@nestjs-cls/transactional';
 import { UserReader } from '../user/repository/user.reader';
+import { FeedAccessService } from './feed-access.service';
 
 @Injectable()
 export class FeedService {
@@ -15,9 +16,15 @@ export class FeedService {
     private redisService: RedisService,
     private eventEmitter: TypedEventEmitter,
     private userReader: UserReader,
+    private feedAccessService: FeedAccessService,
   ) {}
 
   async create(userId: string, createFeedInput: CreateFeedInput) {
+    await this.feedAccessService.assertCanMarkAdult(
+      userId,
+      createFeedInput.isAdult,
+    );
+
     const trimmedSet = new Set(
       createFeedInput.tags.map((tag) =>
         tag.replaceAll(' ', '').replaceAll('#', ''),
@@ -34,26 +41,34 @@ export class FeedService {
 
   async getFeed(userId: string | null, feedId: string) {
     const feed = await this.feedReader.getFeed(userId, feedId);
-    if (!feed) throw new HttpException('FEED', 404);
+    if (!feed || (!feed.isPublic && feed.author.id !== userId)) {
+      throw new HttpException('FEED', 404);
+    }
 
-    return {
-      ...feed,
-      thumbnail: getImageUrl(feed.thumbnail),
-      cards: feed.cards.map((card) => getImageUrl(card)),
-      author: {
-        ...feed.author,
-        image: getImageUrl(feed.author.image),
-      },
-    };
+    const [visibleFeed] = await this.feedAccessService.restrictAdultFeeds(
+      userId,
+      [
+        {
+          ...feed,
+          thumbnail: getImageUrl(feed.thumbnail),
+          cards: feed.cards.map((card) => getImageUrl(card)),
+          author: {
+            ...feed.author,
+            image: getImageUrl(feed.author.image),
+          },
+        },
+      ],
+      (feed) => feed.author.id,
+    );
+    return visibleFeed;
   }
 
   async like(userId: string, feedId: string) {
-    const [feedExists, likeExists] = await Promise.all([
-      this.feedReader.exists(feedId),
+    const [likeExists] = await Promise.all([
       this.feedReader.existsLike(userId, feedId),
+      this.feedAccessService.assertAccessible(userId, feedId),
     ]);
 
-    if (!feedExists) throw new HttpException('FEED', 404);
     if (likeExists) return;
 
     const feed = await this.likeTransaction(userId, feedId);
@@ -124,6 +139,11 @@ export class FeedService {
     const exists = await this.feedReader.exists(updateFeedInput.feedId);
     if (!exists) throw new HttpException('FEED', 404);
 
+    await this.feedAccessService.assertCanMarkAdult(
+      userId,
+      updateFeedInput.isAdult,
+    );
+
     const trimmedSet = new Set(
       updateFeedInput.tags.map((tag) =>
         tag.replaceAll(' ', '').replaceAll('#', ''),
@@ -134,6 +154,10 @@ export class FeedService {
       ...updateFeedInput,
       tags: [...trimmedSet],
     });
+
+    if (updateFeedInput.isPublic === false || updateFeedInput.isAdult) {
+      await this.redisService.delete('popularTags');
+    }
 
     return;
   }
@@ -164,14 +188,18 @@ export class FeedService {
 
     return {
       nextCursor: result.nextCursor,
-      feeds: result.feeds.map((feed) => ({
-        ...feed,
-        thumbnail: getImageUrl(feed.thumbnail),
-        author: {
-          ...feed.author,
-          image: getImageUrl(feed.author.image),
-        },
-      })),
+      feeds: await this.feedAccessService.restrictAdultFeeds(
+        userId,
+        result.feeds.map((feed) => ({
+          ...feed,
+          thumbnail: getImageUrl(feed.thumbnail),
+          author: {
+            ...feed.author,
+            image: getImageUrl(feed.author.image),
+          },
+        })),
+        (feed) => feed.author.id,
+      ),
     };
   }
 
@@ -193,30 +221,33 @@ export class FeedService {
 
     return {
       nextCursor: result.nextCursor,
-      feeds: result.feeds.map((feed) => ({
-        ...feed,
-        thumbnail: getImageUrl(feed.thumbnail),
-        cards: feed.cards.map((card) => getImageUrl(card)),
-        author: {
-          ...feed.author,
-          image: getImageUrl(feed.author.image),
-        },
-        comment: feed.comment
-          ? {
-              ...feed.comment,
-              writer: {
-                ...feed.comment.writer,
-                image: getImageUrl(feed.comment.writer.image),
-              },
-            }
-          : null,
-      })),
+      feeds: await this.feedAccessService.restrictAdultFeeds(
+        userId,
+        result.feeds.map((feed) => ({
+          ...feed,
+          thumbnail: getImageUrl(feed.thumbnail),
+          cards: feed.cards.map((card) => getImageUrl(card)),
+          author: {
+            ...feed.author,
+            image: getImageUrl(feed.author.image),
+          },
+          comment: feed.comment
+            ? {
+                ...feed.comment,
+                writer: {
+                  ...feed.comment.writer,
+                  image: getImageUrl(feed.comment.writer.image),
+                },
+              }
+            : null,
+        })),
+        (feed) => feed.author.id,
+      ),
     };
   }
 
   async save(userId: string, feedId: string) {
-    const exists = await this.feedReader.exists(feedId);
-    if (!exists) throw new HttpException('FEED', 404);
+    await this.feedAccessService.assertAccessible(userId, feedId);
 
     await this.feedWriter.createSave(userId, feedId);
     return;
@@ -233,19 +264,26 @@ export class FeedService {
     return {
       totalCount: result.feeds.length,
       nextCursor: result.nextCursor,
-      feeds: result.feeds.map((feed) => ({
-        ...feed,
-        thumbnail: getImageUrl(feed.thumbnail),
-        cards: feed.cards.map((card) => getImageUrl(card)),
-        author: {
-          ...feed.author,
-          image: getImageUrl(feed.author.image),
-        },
-      })),
+      feeds: await this.feedAccessService.restrictAdultFeeds(
+        input.userId ?? null,
+        result.feeds.map((feed) => ({
+          ...feed,
+          thumbnail: getImageUrl(feed.thumbnail),
+          cards: feed.cards.map((card) => getImageUrl(card)),
+          author: {
+            ...feed.author,
+            image: getImageUrl(feed.author.image),
+          },
+        })),
+        (feed) => feed.author.id,
+      ),
     };
   }
 
-  async getLikes(feedId: string) {
+  async getLikes(userId: string, feedId: string) {
+    const access = await this.feedAccessService.getAccess(userId, feedId);
+    if (access !== 'ALLOWED') return [];
+
     const users = await this.feedReader.findLikesById(feedId);
     return users.map((user) => ({
       ...user,
@@ -257,9 +295,23 @@ export class FeedService {
     const feed = await this.feedReader.findMeta(id);
     if (!feed) throw new HttpException('FEED', 404);
 
+    if (!feed.isPublic) {
+      return {
+        ...feed,
+        ...this.feedAccessService.hideContents(feed),
+        title: '비공개 그림',
+        likeCount: 0,
+        viewCount: 0,
+        isAdult: false,
+        isRestricted: false,
+      };
+    }
+
     return {
       ...feed,
       thumbnail: getImageUrl(feed.thumbnail),
+      ...(feed.isAdult && this.feedAccessService.hideContents(feed)),
+      isRestricted: feed.isAdult,
     };
   }
 
@@ -300,14 +352,18 @@ export class FeedService {
     );
 
     return {
-      feeds: feeds.map((feed) => ({
-        ...feed,
-        thumbnail: getImageUrl(feed.thumbnail),
-        author: {
-          ...feed.author,
-          image: getImageUrl(feed.author.image),
-        },
-      })),
+      feeds: await this.feedAccessService.restrictAdultFeeds(
+        userId,
+        feeds.map((feed) => ({
+          ...feed,
+          thumbnail: getImageUrl(feed.thumbnail),
+          author: {
+            ...feed.author,
+            image: getImageUrl(feed.author.image),
+          },
+        })),
+        (feed) => feed.author.id,
+      ),
     };
   }
 
@@ -332,14 +388,18 @@ export class FeedService {
     );
 
     return {
-      feeds: feeds.map((feed) => ({
-        ...feed,
-        thumbnail: getImageUrl(feed.thumbnail),
-        author: {
-          ...feed.author,
-          image: getImageUrl(feed.author.image),
-        },
-      })),
+      feeds: await this.feedAccessService.restrictAdultFeeds(
+        userId,
+        feeds.map((feed) => ({
+          ...feed,
+          thumbnail: getImageUrl(feed.thumbnail),
+          author: {
+            ...feed.author,
+            image: getImageUrl(feed.author.image),
+          },
+        })),
+        (feed) => feed.author.id,
+      ),
     };
   }
 
@@ -375,6 +435,8 @@ export type CreateFeedInput = {
   tags: string[];
   thumbnail: string;
   albumId: string | null;
+  isPublic?: boolean;
+  isAdult?: boolean;
 };
 
 export type GetFeedsInput = {

@@ -26,7 +26,10 @@ export class AlbumReader {
     });
   }
 
-  async findManyWithCountByUserId(userId: string) {
+  async findManyWithCountByUserId(
+    userId: string,
+    { includePrivate }: { includePrivate: boolean },
+  ) {
     const albums = await this.txHost.tx.$kysely
       .selectFrom('Album')
       .where('Album.userId', '=', kyselyUuid(userId))
@@ -34,6 +37,7 @@ export class AlbumReader {
         eb
           .selectFrom('Feed')
           .whereRef('Feed.albumId', '=', 'Album.id')
+          .$if(!includePrivate, (eb) => eb.where('Feed.isPublic', '=', true))
           .select((eb) => eb.fn.count<bigint>('Feed.id').as('feedCount'))
           .as('feedCount'),
       )

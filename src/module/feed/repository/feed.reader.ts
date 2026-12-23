@@ -18,6 +18,13 @@ export class FeedReader {
     return !!feed;
   }
 
+  async findAccessInfo(feedId: string) {
+    return await this.txHost.tx.feed.findUnique({
+      where: { id: feedId },
+      select: { authorId: true, isPublic: true, isAdult: true },
+    });
+  }
+
   async existsLike(userId: string, feedId: string) {
     const like = await this.txHost.tx.like.findUnique({
       where: {
@@ -44,6 +51,8 @@ export class FeedReader {
         'viewCount',
         'likeCount',
         'content',
+        'isPublic',
+        'isAdult',
       ])
       .innerJoin('User as Author', 'Feed.authorId', 'Author.id')
       .leftJoin('Album', 'Album.id', 'Feed.albumId')
@@ -114,6 +123,8 @@ export class FeedReader {
       likeCount: feed.likeCount,
       commentCount: feed.commentCount === null ? 0 : Number(feed.commentCount),
       content: feed.content,
+      isPublic: feed.isPublic,
+      isAdult: feed.isAdult,
       tags: feed.tags ?? [],
       isLike: feed.isLike ?? false,
       isSave: feed.isSave ?? false,
@@ -153,6 +164,8 @@ export class FeedReader {
         'Feed.createdAt',
         'viewCount',
         'likeCount',
+        'isPublic',
+        'isAdult',
       ])
       .select((eb) =>
         eb
@@ -176,6 +189,7 @@ export class FeedReader {
         ]),
       )
       .limit(size)
+      .$if(userId !== targetId, (eb) => eb.where('Feed.isPublic', '=', true))
       .$if(albumId !== null, (eb) => {
         return eb.where('Feed.albumId', '=', kyselyUuid(albumId!));
       });
@@ -252,6 +266,8 @@ export class FeedReader {
         createdAt: feed.createdAt,
         viewCount: feed.viewCount,
         likeCount: feed.likeCount,
+        isPublic: feed.isPublic,
+        isAdult: feed.isAdult,
         isLike: feed.isLike ?? false,
         commentCount:
           feed.commentCount === null ? 0 : Number(feed.commentCount),
@@ -267,6 +283,7 @@ export class FeedReader {
   }: GetFeedsInput) {
     let query = this.txHost.tx.$kysely
       .selectFrom('Feed')
+      .where('Feed.isPublic', '=', true)
       .select([
         'Feed.id as id',
         'title',
@@ -274,6 +291,7 @@ export class FeedReader {
         'Feed.createdAt as createdAt',
         'viewCount',
         'likeCount',
+        'isAdult',
       ])
       .innerJoin('User', 'Feed.authorId', 'User.id')
       .select(['User.id as authorId', 'name', 'User.image as image', 'url'])
@@ -334,6 +352,7 @@ export class FeedReader {
         createdAt: feed.createdAt,
         viewCount: feed.viewCount,
         likeCount: feed.likeCount,
+        isAdult: feed.isAdult,
         isLike: feed.isLike ?? false,
         author: {
           id: feed.authorId,
@@ -349,6 +368,7 @@ export class FeedReader {
     if (ids.length === 0) return [];
     const feeds = await this.txHost.tx.$kysely
       .selectFrom('Feed')
+      .where('Feed.isPublic', '=', true)
       .where(
         'Feed.id',
         'in',
@@ -361,6 +381,7 @@ export class FeedReader {
         'Feed.createdAt',
         'viewCount',
         'likeCount',
+        'isAdult',
       ])
       .innerJoin('User', 'authorId', 'User.id')
       .select(['User.id as authorId', 'name', 'User.image as image', 'url'])
@@ -386,6 +407,7 @@ export class FeedReader {
       createdAt: feed.createdAt,
       viewCount: feed.viewCount,
       likeCount: feed.likeCount,
+      isAdult: feed.isAdult,
       isLike: feed.isLike ?? false,
       author: {
         id: feed.authorId,
@@ -405,6 +427,7 @@ export class FeedReader {
       .selectFrom('Follow')
       .where('followerId', '=', kyselyUuid(userId))
       .innerJoin('Feed', 'authorId', 'followingId')
+      .where('Feed.isPublic', '=', true)
       .select([
         'Feed.id',
         'Feed.title',
@@ -414,6 +437,7 @@ export class FeedReader {
         'Feed.viewCount',
         'Feed.likeCount',
         'Feed.createdAt',
+        'Feed.isAdult',
       ])
       .select((eb) =>
         eb
@@ -526,6 +550,7 @@ export class FeedReader {
         createdAt: feed.createdAt,
         viewCount: feed.viewCount,
         likeCount: feed.likeCount,
+        isAdult: feed.isAdult,
         commentCount:
           feed.commentCount === null ? 0 : Number(feed.commentCount),
         tags: feed.tags ?? [],
@@ -573,6 +598,7 @@ export class FeedReader {
         eb.where('Like.createdAt', '<', new Date(cursor!)),
       )
       .innerJoin('Feed', 'Like.feedId', 'Feed.id')
+      .where('Feed.isPublic', '=', true)
       .select([
         'Feed.id',
         'title',
@@ -581,6 +607,7 @@ export class FeedReader {
         'likeCount',
         'cards',
         'Feed.authorId',
+        'isAdult',
       ])
       .select((eb) =>
         eb
@@ -607,6 +634,7 @@ export class FeedReader {
         viewCount: feed.viewCount,
         likeCount: feed.likeCount,
         cards: feed.cards,
+        isAdult: feed.isAdult,
         createdAt: feed.createdAt,
         commentCount:
           feed.commentCount === null ? 0 : Number(feed.commentCount),
@@ -638,6 +666,7 @@ export class FeedReader {
         eb.where('Save.createdAt', '<', new Date(cursor!)),
       )
       .innerJoin('Feed', 'Save.feedId', 'Feed.id')
+      .where('Feed.isPublic', '=', true)
       .select([
         'Feed.id',
         'title',
@@ -646,6 +675,7 @@ export class FeedReader {
         'likeCount',
         'cards',
         'Feed.authorId',
+        'isAdult',
       ])
       .select((eb) =>
         eb
@@ -672,6 +702,7 @@ export class FeedReader {
         viewCount: feed.viewCount,
         likeCount: feed.likeCount,
         cards: feed.cards,
+        isAdult: feed.isAdult,
         createdAt: feed.createdAt,
         commentCount:
           feed.commentCount === null ? 0 : Number(feed.commentCount),
@@ -783,6 +814,8 @@ export class FeedReader {
         'content',
         'likeCount',
         'viewCount',
+        'isPublic',
+        'isAdult',
       ])
       .select((eb) =>
         eb
@@ -806,6 +839,8 @@ export class FeedReader {
       tags: feed.tags ?? [],
       likeCount: feed.likeCount,
       viewCount: feed.viewCount,
+      isPublic: feed.isPublic,
+      isAdult: feed.isAdult,
     };
   }
 
@@ -823,6 +858,7 @@ export class FeedReader {
         id: true,
       },
       where: {
+        isPublic: true,
         createdAt: {
           gte: new Date(startDate),
           lt: adjustedEndDate,
@@ -846,6 +882,7 @@ export class FeedReader {
   }) {
     const feeds = await this.txHost.tx.feed.findMany({
       where: {
+        isPublic: true,
         createdAt: {
           gte: new Date(year, month - 1, 1), // 월은 0부터 시작
           lt: new Date(year, month, 1),
@@ -875,6 +912,7 @@ export class FeedReader {
         FROM "Tag" t
         JOIN "Feed" f ON t."feedId" = f.id
         WHERE f."createdAt" >= ${startDate} AND f."createdAt" < ${endDate}
+          AND f."isPublic" AND NOT f."isAdult"
       ),
       top_tags AS (
         SELECT
@@ -918,6 +956,7 @@ export class FeedReader {
     // title은 %keyword%, tags는 = keyword
     const result = await this.txHost.tx.$kysely
       .selectFrom('Feed')
+      .where('Feed.isPublic', '=', true)
       .innerJoin('User as Author', 'Feed.authorId', 'Author.id')
       .where((eb) =>
         eb.or([
@@ -939,6 +978,7 @@ export class FeedReader {
         'Feed.likeCount',
         'Feed.content',
         'Feed.cards',
+        'Feed.isAdult',
         'Author.id as authorId',
         'Author.name as authorName',
         'Author.image as authorImage',
@@ -1016,6 +1056,7 @@ export class FeedReader {
         likeCount: feed.likeCount,
         content: feed.content,
         cards: feed.cards,
+        isAdult: feed.isAdult,
         commentCount:
           feed.commentCount === null ? 0 : Number(feed.commentCount),
         tags: feed.tags ?? [],

@@ -86,6 +86,7 @@ describe('GET /me - 내 정보 조회', () => {
       followerCount: 0,
       followingCount: 0,
       isVerified: false,
+      isAdult: false,
     });
   });
 });
