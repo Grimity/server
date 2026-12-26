@@ -39,6 +39,7 @@
 서버 측 검증 항목:
 
 - 상태가 `VERIFIED` 인지
+- 실연동 채널(`channel.type === 'LIVE'`)로 한 인증인지 (`NODE_ENV` 가 `development` / `test` 인 서버는 확인하지 않음)
 - `ci` 가 응답에 포함되는지 (KG이니시스 카카오 인증의 경우 ci 미제공)
 - `name`, `phoneNumber`, `birthDate` 모두 존재하는지
 - 기존 본인 인증 레코드가 있으면 동일 ci 인지 (다른 ci 로 갱신 불가)
@@ -73,7 +74,7 @@
 | 409  | `CI_MISMATCH`                  | 본인이 이미 다른 ci 로 인증되어 있어 갱신 불가 (같은 ci 로만 재인증 가능)  |
 | 409  | `CI_TAKEN`                     | 다른 유저가 이미 같은 ci 로 인증되어 있음 (1인 1계정)                       |
 | 409  | `ID_REUSED`                    | 다른 유저가 같은 `identityVerificationId` 로 이미 인증을 완료함            |
-| 422  | `NOT_VERIFIED`                 | PortOne 인증 상태가 `VERIFIED` 가 아님 (`READY` / `FAILED` 등)             |
+| 422  | `NOT_VERIFIED`                 | PortOne 인증 상태가 `VERIFIED` 가 아님 (`READY` / `FAILED` 등). 또는 실연동 채널만 받는 서버(4절 `NODE_ENV`)에서 `channel.type` 이 `LIVE` 가 아니거나 `channel` 이 없음 |
 | 422  | `CI_NOT_PROVIDED`              | PortOne 응답에 `ci` 가 없음 (예: KG이니시스 카카오톡 인증)                 |
 | 422  | `INCOMPLETE_VERIFIED_CUSTOMER` | `name` / `phoneNumber` / `birthDate` 중 하나 이상 누락                     |
 | 500  | -                              | PortOne API 호출 자체가 실패 (인증ID 미존재 · 키 만료 · 네트워크 등). 서버 로그로 디버깅 |
@@ -155,6 +156,9 @@ model IdentityVerification {
 | 키                    | 필수 | 설명                                                            |
 | --------------------- | ---- | --------------------------------------------------------------- |
 | `PORTONE_API_SECRET`  | ✅   | PortOne 콘솔에서 발급받은 API Secret. 부팅 시 누락이면 서버 시작 실패 |
+| `NODE_ENV`            | -    | `development` / `test` 면 테스트 채널과 `channel` 없는 응답도 저장. 그 밖의 값이거나 없으면 `LIVE` 채널만 저장 |
+
+배포할 때 운영 서버의 `NODE_ENV` 가 `development` 나 `test` 가 아닌지 확인한다. 서버 프로세스의 환경 변수가 비어 있지 않으면 `.env` 보다 우선하므로 둘 다 본다. 서버는 시작할 때 값을 읽으므로, 값을 바꾸면 서버를 다시 시작해야 적용된다.
 
 ---
 
@@ -165,7 +169,7 @@ model IdentityVerification {
 PortOne SDK 래퍼.
 
 - `portone.module.ts` — `PortOneService` 를 provider 로 등록 · export
-- `portone.service.ts` — `@portone/server-sdk` 의 `IdentityVerificationClient` 를 생성자에서 한 번 만들어두고, `getIdentityVerification(id)` 한 메서드만 노출
+- `portone.service.ts` — `@portone/server-sdk` 의 `IdentityVerificationClient` 를 생성자에서 한 번 만들어두고, `getIdentityVerification(id)` 와 채널을 확인하는 `isAcceptedChannel(channel)` 을 노출
 
 `UserModule` 에서 `imports: [..., PortOneModule]` 로 등록되어 있어 `UserService` 가 주입받아 쓴다.
 
@@ -215,7 +219,10 @@ export class CustomException<T extends string = string> extends HttpException {
 {
   status: "VERIFIED",
   id: string,                       // identityVerificationId
-  channel?: { pgProvider: string }, // e.g. "INICIS_UNIFIED"
+  channel?: {
+    type: string,                   // "LIVE" (실연동) / "TEST" (테스트)
+    pgProvider: string,             // e.g. "INICIS_UNIFIED"
+  },
   verifiedCustomer: {
     name: string,                   // KG이니시스: 항상 제공
     phoneNumber?: string,           // KG이니시스: 항상 제공
