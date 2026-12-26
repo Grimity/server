@@ -563,7 +563,10 @@ export class UserService {
       identityVerificationId,
     );
 
-    if (verification.status !== 'VERIFIED') {
+    if (
+      verification.status !== 'VERIFIED' ||
+      !this.portoneService.isAcceptedChannel(verification.channel)
+    ) {
       throw new CustomException(422, {
         errorCode: IdentityVerificationErrorCode.NOT_VERIFIED,
       });
