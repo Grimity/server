@@ -22,7 +22,10 @@ import {
   TrimAndLowerNullableString,
 } from '../../../shared/request/validator';
 import { CursorKeywordRequest } from '../../../shared/request/cursor.request';
-import { Transform } from 'class-transformer';
+import { Transform, TransformFnParams } from 'class-transformer';
+
+// 자동 형 변환 전의 원본 값으로 검증한다. 앱 1.2.5가 값이 없는 필드를 null로 보내므로 null은 생략한 것으로 본다.
+const omitNull = ({ obj, key }: TransformFnParams) => obj[key] ?? undefined;
 
 export class CreateFeedRequest {
   @ApiProperty({ minLength: 1, maxLength: 32 })
@@ -76,7 +79,7 @@ export class CreateFeedRequest {
     required: false,
     description: '공개 여부. 생략하면 생성 시 공개, 수정 시 기존 값 유지',
   })
-  @Transform(({ obj, key }) => obj[key])
+  @Transform(omitNull)
   @ValidateIf((_, value) => value !== undefined)
   @IsBoolean()
   isPublic?: boolean;
@@ -86,7 +89,7 @@ export class CreateFeedRequest {
     description:
       '19금 여부. 성인 인증한 유저만 true 가능. 생략하면 생성 시 false, 수정 시 기존 값 유지',
   })
-  @Transform(({ obj, key }) => obj[key])
+  @Transform(omitNull)
   @ValidateIf((_, value) => value !== undefined)
   @IsBoolean()
   isAdult?: boolean;
